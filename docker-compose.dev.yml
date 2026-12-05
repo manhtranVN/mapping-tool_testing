@@ -1,0 +1,13 @@
+services:
+  backend:
+    command: ["python", "run.py"]
+    volumes:
+      - ./backend:/app
+  frontend:
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_BASE: http://backend:5000
+    command: ["npm", "run", "dev", "--", "-H", "0.0.0.0", "-p", "3000"]
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules

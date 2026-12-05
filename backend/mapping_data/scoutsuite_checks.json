@@ -1,0 +1,4764 @@
+{
+  "acm-certificate-with-close-expiration-date": {
+    "conditions": [
+      "and",
+      [
+        "acm.regions.id.certificates.id",
+        "withKey",
+        "NotAfter"
+      ],
+      [
+        "acm.regions.id.certificates.id.NotAfter",
+        "newerThan",
+        [
+          "_ARG_0_",
+          "days"
+        ]
+      ]
+    ],
+    "dashboard_name": "Certificates",
+    "description": "ACM Certificate Expiring in Less Than _ARG_0_ Days",
+    "id_suffix": "NotAfter",
+    "path": "acm.regions.id.certificates.id",
+    "rationale": "Ensure that certificates which are in use are not about to expire."
+  },
+  "acm-certificate-with-transparency-logging-disabled": {
+    "conditions": [
+      "and",
+      [
+        "acm.regions.id.certificates.id.Options.CertificateTransparencyLoggingPreference",
+        "equal",
+        "DISABLED"
+      ]
+    ],
+    "dashboard_name": "Certificates",
+    "description": "ACM Certificate with Transparency Logging Set to Disabled",
+    "id_suffix": "CertificateTransparencyLoggingPreference",
+    "path": "acm.regions.id.certificates.id",
+    "rationale": "Disabling Transparency Logging may result in browsers not trusting your certificate. As of April 30 2018, Google Chrome no longer trusts public SSL/TLS certificates that are not recorded in a certificate transparency log. Transparency Logging should be enabled as a best practice.",
+    "references": [
+      "https://aws.amazon.com/blogs/security/how-to-get-ready-for-certificate-transparency/"
+    ]
+  },
+  "cloudformation-stack-with-role": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "withKey",
+        "iam_role"
+      ],
+      [
+        "this.iam_role.id",
+        "notEmpty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Stacks",
+    "description": "Role Passed to Stack",
+    "path": "cloudformation.regions.id.stacks.id",
+    "rationale": "Passing a role to CloudFormation stacks may result in privilege escalation because IAM users with privileges within the CloudFormation scope implicitly inherit the stack's role's permissions. Consequently, it should be ensured that the IAM privileges assigned to the stack's role follow the principle of least privilege.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html"
+    ]
+  },
+  "cloudfront-distribution-cleartext-origin": {
+    "class_suffix": "config_policy",
+    "conditions": [
+      "or",
+      [
+        "cloudfront.distributions.id.origins",
+        "containString",
+        "http-only"
+      ],
+      [
+        "cloudfront.distributions.id.origins",
+        "containString",
+        "match-viewer"
+      ]
+    ],
+    "dashboard_name": "Distributions",
+    "description": "Content Distribution with Clear-Text Origin TLS Policy",
+    "path": "cloudfront.distributions.id",
+    "rationale": "Distributing content between AWS CloudFront distributions and their custom origins over clear-text HTTP, without using AWS encryption solutions, can potentially expose sensitive data.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-customoriginconfig.html"
+    ]
+  },
+  "cloudfront-distribution-insecure-origin": {
+    "conditions": [
+      "and",
+      [
+        "cloudfront.distributions.id.viewer_certificate.MinimumProtocolVersion.",
+        "containNoneOf",
+        [
+          "TLSv1.1",
+          "TLSv1.1_2016",
+          "TLSv1.2_2018",
+          "TLSv1.2_2019",
+          "TLSv1.2_2021"
+        ]
+      ]
+    ],
+    "dashboard_name": "Distributions",
+    "description": "Content Distribution with Insecure Origin TLS Policy",
+    "id_suffix": "minimum_ssl_version",
+    "path": "cloudfront.distributions.id",
+    "rationale": "Distributing content between AWS CloudFront distributions and their custom origins over HTTPS using older SSL/TLS protocols can potentially expose sensitive data.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-customoriginconfig.html"
+    ]
+  },
+  "cloudfront-distribution-insufficient-viewer-security": {
+    "conditions": [
+      "or",
+      [
+        "this",
+        "withoutKey",
+        "viewer_certificate"
+      ]
+    ],
+    "dashboard_name": "Distributions",
+    "description": "Content Distribution with Insufficient Viewer Security Policy",
+    "id_suffix": "viewer_certificate",
+    "path": "cloudfront.distributions.id",
+    "rationale": "Distributing content between AWS CloudFront distributions and their custom origins without the use of a valid certificate, can potentially expose sensitive data.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-viewercertificate.html"
+    ]
+  },
+  "cloudtrail-duplicated-global-services-logging": {
+    "conditions": [
+      "and",
+      [
+        "cloudtrail.DuplicatedGlobalServiceEvents",
+        "true",
+        ""
+      ],
+      [
+        "this",
+        "withKey",
+        "IncludeGlobalServiceEvents"
+      ],
+      [
+        "IncludeGlobalServiceEvents",
+        "true",
+        ""
+      ],
+      [
+        "IsLogging",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "Global Service Logging Duplicated",
+    "id_suffix": "IncludeGlobalServiceEvents",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "Global service logging is enabled in multiple Trails. While this does not jeopardize the security of the environment, duplicated entries in logs increase the difficulty to investigate potential incidents.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html#cloudtrail-concepts-global-service-events"
+    ]
+  },
+  "cloudtrail-no-cloudwatch-integration": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.4",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.4",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.4",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "cloudtrail.regions.id.trails.id.",
+        "withKey",
+        "LatestCloudWatchLogsDeliveryTime"
+      ],
+      [
+        "or",
+        [
+          "cloudtrail.regions.id.trails.id.LatestCloudWatchLogsDeliveryTime",
+          "null",
+          ""
+        ],
+        [
+          "cloudtrail.regions.id.trails.id.LatestCloudWatchLogsDeliveryTime",
+          "olderThan",
+          [
+            "1",
+            "days"
+          ]
+        ]
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "Trail Is Not Integrated with CloudWatch",
+    "display_path": "cloudtrail.regions.id.trails.id",
+    "id_suffix": "TrailCloudwatchNoIntegration",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "The lack of integration with CloudWatch hinders real-time and historic activity logging as well as not allowing the configuration of alarms and notifications for anomalous account activity.",
+    "remediation": "Configure each Trail to have a CloudWatch Logs group attached"
+  },
+  "cloudtrail-no-data-logging": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "withKey",
+        "DataEventsEnabled"
+      ],
+      [
+        "DataEventsEnabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "Data Events Logging Not Configured",
+    "display_path": "cloudtrail.regions.id.trails.id",
+    "id_suffix": "cloudtrail-data-events-disabled",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "CloudTrail Data Logging is not configured, which means that S3 access and Lambda invocations are not logged. <br><br>Note: S3 bucket logging can be used in place of CloudTrail data events for S3. If that is the case, logs for Lambda invocations may still be missing.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
+    ]
+  },
+  "cloudtrail-no-encryption-with-kms": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.7",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.7",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.7",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "cloudtrail.regions.id.trails.id.",
+        "withoutKey",
+        "scout_link"
+      ],
+      [
+        "or",
+        [
+          "cloudtrail.regions.id.trails.id.",
+          "withoutKey",
+          "KmsKeyId"
+        ],
+        [
+          "and",
+          [
+            "cloudtrail.regions.id.trails.id.",
+            "withKey",
+            "KmsKeyId"
+          ],
+          [
+            "cloudtrail.regions.id.trails.id.KmsKeyId",
+            "null",
+            ""
+          ]
+        ]
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "CloudTrail Logs Not Encrypted with KMS Customer Master Keys (CMKs)",
+    "display_path": "cloudtrail.regions.id.trails.id",
+    "id_suffix": "cloudtrail-kms-key-unused",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "Not encrypting CloudTrail logs with SSE-KMS affects the confidentiality of the log data.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/encrypting-cloudtrail-log-files-with-aws-kms.html"
+    ],
+    "remediation": "Ensure each Trail is encrypted with a KMS key"
+  },
+  "cloudtrail-no-global-services-logging": {
+    "conditions": [
+      "and",
+      [
+        "cloudtrail.IncludeGlobalServiceEvents",
+        "false",
+        ""
+      ],
+      [
+        "this",
+        "withKey",
+        "IncludeGlobalServiceEvents"
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "Global Service Logging Disabled",
+    "id_suffix": "IncludeGlobalServiceEvents",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "API activity for global services such as IAM and STS is not logged. Investigation of incidents will be incomplete due to the lack of information.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html#cloudtrail-concepts-global-service-events"
+    ]
+  },
+  "cloudtrail-no-log-file-validation": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.2",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.2",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.2",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "cloudtrail.regions.id.trails.id.",
+        "withKey",
+        "LogFileValidationEnabled"
+      ],
+      [
+        "cloudtrail.regions.id.trails.id.LogFileValidationEnabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "Log File Validation Is Disabled",
+    "display_path": "cloudtrail.regions.id.trails.id",
+    "id_suffix": "LogFileValidationDisabled",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "The lack of log file validation prevents from verifying the integrity of CloudTrail log files.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+    ],
+    "remediation": "Ensure that each Trail has Enable log file validation set to Yes"
+  },
+  "cloudtrail-no-logging": {
+    "class_suffix": "IsLogging",
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.1",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.1",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.1",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "cloudtrail.regions.id.trails.id.",
+        "withKey",
+        "IsLogging"
+      ],
+      [
+        "cloudtrail.regions.id.trails.id.IsLogging",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "Disabled Trails",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "Logging is disabled for a given Trail. Depending on the configuration, logs for important API activity may be missing.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html"
+    ],
+    "remediation": "Configure all Trails to enable Logging, set Apply trail to all regions and ensure that Read/Write Events are set to ALL"
+  },
+  "cloudtrail-not-configured": {
+    "conditions": [
+      "and",
+      [
+        "trails_count",
+        "equal",
+        "0"
+      ]
+    ],
+    "dashboard_name": "Regions",
+    "description": "CloudTrail Service Not Configured",
+    "id_suffix": "NotConfigured",
+    "path": "cloudtrail.regions.id",
+    "rationale": "CloudTrail is not configured, which means that API activity is not logged.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html"
+    ]
+  },
+  "cloudtrail-partial-data-logging": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "withKey",
+        "wildcard_data_logging"
+      ],
+      [
+        "wildcard_data_logging",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Configurations",
+    "description": "Data Logging Configuration Not Covering All Resources",
+    "display_path": "cloudtrail.regions.id.trails.id",
+    "id_suffix": "cloudtrail-data-events-disabled",
+    "path": "cloudtrail.regions.id.trails.id",
+    "rationale": "CloudTrail Data Logging is not configured to cover all S3 or Lambda resources, which means that all S3 access and Lambda invocations are not logged. <br><br>Note: S3 bucket logging can be used in place of CloudTrail data events for S3. If that is the case, logs for Lambda invocations may still be missing.",
+    "references": [
+      "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
+    ]
+  },
+  "cloudwatch-alarm-without-actions": {
+    "conditions": [
+      "and",
+      [
+        "cloudwatch.regions.id.alarms.id.AlarmActions",
+        "empty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "Alarm without Action",
+    "id_suffix": "NoActions",
+    "path": "cloudwatch.regions.id.alarms.id",
+    "rationale": "Each alarm should have at least one action",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html"
+    ]
+  },
+  "config-recorder-not-configured": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.5",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.5",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.5",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "recorders_count",
+        "equal",
+        "0"
+      ]
+    ],
+    "dashboard_name": "Regions",
+    "description": "AWS Config Not Enabled",
+    "id_suffix": "NotConfigured",
+    "path": "config.regions.id",
+    "rationale": "No AWS Config recorders are configured, which means that changes in AWS resource configuration are not logged. This hinders security analysis, resource change tracking and compliance auditing.",
+    "references": [
+      "https://aws.amazon.com/blogs/mt/aws-config-best-practices/"
+    ],
+    "remediation": "Enable AWS Config in all regions, define the resources you want to record in each region and include global resources (IAM resources)"
+  },
+  "ec2-ami-public": {
+    "conditions": [
+      "and",
+      [
+        "Public",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Images",
+    "description": "Publicly Accessible AMI",
+    "id_suffix": "image_is_public",
+    "path": "ec2.regions.id.images.id",
+    "rationale": "AMIs should never intentionally be made public. If they need to be shared this can be done with specific AWS accounts.",
+    "references": [
+      "https://aws.amazon.com/security/security-bulletins/reminder-about-safely-sharing-and-using-public-amis/"
+    ]
+  },
+  "ec2-default-security-group-in-use": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.4",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.4",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.3",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.name",
+        "equal",
+        "default"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.",
+        "withKey",
+        "used_by"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.is_default_configuration",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Security groups",
+    "description": "Default Security Groups in Use",
+    "id_suffix": "default_in_use",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "rationale": "The use of default security groups can indicate a lack of intentional enforcement of the principle of least privilege. Use custom security groups to ensure you are properly minimizing privilege and access.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-4.3"
+    ],
+    "remediation": "Ensure resources are not within default security groups. Instead, create a custom security group tailored to each resource needs."
+  },
+  "ec2-default-security-group-with-rules": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.4",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.4",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.3",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.name",
+        "equal",
+        "default"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols",
+        "notEmpty",
+        ""
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.is_default_configuration",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Rulesets",
+    "description": "Non-empty Rulesets for Default Security Groups",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "id_suffix": "default_with_rules",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id",
+    "rationale": "The default security group created in each VPC comes with rules allowing all inbound traffic from instances assigned to the same security group, as well as all outbound traffic. In order to improve system hardening, you should remove all rules from the default security groups so that they restricts all traffic. Should an instance be created without custom security groups, it will inherit the default security group and be unable to communicate with other instances within the VPC until the required custom security groups are assigned.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-4.3"
+    ],
+    "remediation": "Ensure the default security group of every VPC restricts all traffic"
+  },
+  "ec2-ebs-default-encryption-disabled": {
+    "conditions": [
+      "and",
+      [
+        "ebs_encryption_default",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Regions",
+    "description": "EBS Encryption By Default Is Disabled",
+    "id_suffix": "NoDefaultEBSEncryption",
+    "path": "ec2.regions.id.regional_settings.id",
+    "rationale": "Enabling EBS encryption by default ensures that all EBS Volumes created in the region are encrypted even if the operator neglects to opt into encryption when creating a Volume.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html#encryption-by-default"
+    ],
+    "remediation": "Enable encryption by default for EBS volumes in all regions."
+  },
+  "ec2-ebs-snapshot-not-encrypted": {
+    "conditions": [
+      "and",
+      [
+        "encrypted",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Snapshots",
+    "description": "EBS Snapshot Not Encrypted",
+    "id_suffix": "encrypted",
+    "path": "ec2.regions.id.snapshots.id",
+    "rationale": "Data-at-rest should be encrypted.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html"
+    ]
+  },
+  "ec2-ebs-snapshot-public": {
+    "conditions": [
+      "and",
+      [
+        "public",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Snapshots",
+    "description": "Public EBS Snapshot",
+    "id_suffix": "public",
+    "path": "ec2.regions.id.snapshots.id",
+    "rationale": "Snapshots should never be public, as this risks exposing sensitive data.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-modifying-snapshot-permissions.html"
+    ]
+  },
+  "ec2-ebs-volume-not-encrypted": {
+    "conditions": [
+      "and",
+      [
+        "Encrypted",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Volumes",
+    "description": "EBS Volume Not Encrypted",
+    "id_suffix": "encrypted",
+    "path": "ec2.regions.id.volumes.id",
+    "rationale": "Enabling encryption of EBS volumes ensures that data is encrypted both at-rest and in-transit (between an instance and its attached EBS storage).",
+    "references": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html"
+    ]
+  },
+  "ec2-instance-in-security-group": {
+    "arg_names": [
+      "ID of the security group EC2 instances may not belong to."
+    ],
+    "conditions": [
+      "and",
+      [
+        "ec2.regions.id.vpcs.id.instances.id.security_groups",
+        "match",
+        ".*_ARG_0_.*"
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "EC2 Instance Belongs to Specific Security Group",
+    "path": "ec2.regions.id.vpcs.id.instances.id",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "ec2-instance-type": {
+    "arg_names": [
+      "Type of EC2 instance (e.g. t2.micro)"
+    ],
+    "conditions": [
+      "and",
+      [
+        "InstanceType",
+        "equal",
+        "_ARG_0_"
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Use of _ARG_0_ Instances",
+    "key": "ec2-instance-type-_STRIPDOTS_(_ARG_0_)",
+    "path": "ec2.regions.id.vpcs.id.instances.id",
+    "rationale": "Policies dictate EC2 instances of type _ARG_0_ should not be used in this environment",
+    "references": [
+      "https://aws.amazon.com/ec2/instance-types/"
+    ]
+  },
+  "ec2-instance-types": {
+    "arg_names": [
+      "Display name of types of instances",
+      "Type of EC2 instances that may not be used."
+    ],
+    "conditions": [
+      "and",
+      [
+        "InstanceType",
+        "containAtLeastOneOf",
+        "_ARG_1_"
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Use of _ARG_0_ Instances",
+    "key": "ec2-instance-type-_STRIPDOTS_(_ARG_0_)",
+    "path": "ec2.regions.id.vpcs.id.instances.id",
+    "rationale": "Policies dictate _ARG_0_ EC2 instances should not be used in this environment",
+    "references": [
+      "https://aws.amazon.com/ec2/instance-types/"
+    ]
+  },
+  "ec2-instance-with-public-ip": {
+    "conditions": [
+      "and",
+      [
+        "Association",
+        "notNull",
+        ""
+      ],
+      [
+        "ec2.regions.id.vpcs.id.instances.id.network_interfaces.id.Association.PublicIp",
+        "notNull",
+        ""
+      ]
+    ],
+    "dashboard_name": "Network interfaces",
+    "description": "Instance with a Public IP Address",
+    "display_path": "ec2.regions.id.vpcs.id.instances.id",
+    "path": "ec2.regions.id.vpcs.id.instances.id.network_interfaces.id",
+    "rationale": "It is good practice to maintain a list of known, publicly accessible instances and flag all other instances that meet this criteria.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+    ]
+  },
+  "ec2-instance-with-user-data-secrets": {
+    "conditions": [
+      "and",
+      [
+        "ec2.regions.id.vpcs.id.instances.id.user_data_secrets",
+        "notEmpty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Potential Secret in Instance User Data",
+    "id_suffix": "potential_secrets",
+    "path": "ec2.regions.id.vpcs.id.instances.id",
+    "rationale": "It was detected that the EC2 instance was configured with user data, which could potentially include secrets. Although user data can only be accessed from within the instance itself, the data is not protected by cryptographic methods. Anyone who can access the instance can view its metadata. It should therefore be ensured that sensitive data, such as passwords and SSH keys, are not stored as user data.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html"
+    ]
+  },
+  "ec2-security-group-opens-all-ports": {
+    "conditions": [
+      "and",
+      [
+        "_INCLUDE_(conditions/security-group-opens-all-ports.json)",
+        "",
+        ""
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Opens All Ports",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+    "rationale": "It was detected that all ports in the security group are open, which creates a wider attack surface for resources assigned to it. Open ports should be reduced to the minimum needed to correctly operate."
+  },
+  "ec2-security-group-opens-all-ports-to-all": {
+    "conditions": [
+      "and",
+      [
+        "_INCLUDE_(conditions/cidr-is-all.json)",
+        "",
+        ""
+      ],
+      [
+        "_INCLUDE_(conditions/security-group-opens-all-ports.json)",
+        "",
+        ""
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Opens All Ports to All",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "It was detected that all ports in the security group are open, and any source IP address could send traffic to these ports, which creates a wider attack surface for resources assigned to it. Open ports should be reduced to the minimum needed to correctly operate and, when possible, source address restrictions should be implemented."
+  },
+  "ec2-security-group-opens-all-ports-to-self": {
+    "conditions": [
+      "and",
+      [
+        "_INCLUDE_(conditions/security-group-opens-all-ports.json)",
+        "",
+        ""
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.security_groups.id.GroupId",
+        "equal",
+        "_GET_VALUE_AT_(ec2.regions.id.vpcs.id.security_groups.id)"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Unrestricted Network Traffic within Security Group",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.security_groups.id",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "ec2-security-group-opens-icmp-to-all": {
+    "conditions": [
+      "and",
+      [
+        "_INCLUDE_(conditions/cidr-is-all.json)",
+        "",
+        ""
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id",
+        "equal",
+        "ingress"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id",
+        "equal",
+        "ICMP"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Allows ICMP Traffic to All",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "ICMP traffic was allowed to the resources assigned to this security group without restriction of the source address. This could potentially be leveraged by an attacker trying to perform an attack or gather information about the deployed infrastructure."
+  },
+  "ec2-security-group-opens-known-port-to-all": {
+    "arg_names": [
+      "Network protocol name",
+      "Transport protocol name",
+      "Port number"
+    ],
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.1",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.2",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.1",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.2",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.1",
+        "version": "1.2.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.2",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "_INCLUDE_(conditions/cidr-is-all.json)",
+        "",
+        ""
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id",
+        "equal",
+        "ingress"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id",
+        "equal",
+        "_ARG_1_"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+        "equal",
+        "_ARG_2_"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Opens _ARG_0_ Port to All",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "key": "ec2-security-group-opens-_ARG_0_-port-to-all",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "The security group was found to be exposing a well-known port to all source addresses. Well-known ports are commonly probed by automated scanning tools, and could be an indicator of sensitive services exposed to Internet. If such services need to be exposed, a restriction on the source address could help to reduce the attack surface of the infrastructure.",
+    "remediation": "Remove the inbound rules that expose open ports"
+  },
+  "ec2-security-group-opens-plaintext-port": {
+    "arg_names": [
+      "Network protocol name",
+      "Transport protocol name",
+      "Port number"
+    ],
+    "conditions": [
+      "and",
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id",
+        "equal",
+        "ingress"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id",
+        "equal",
+        "_ARG_1_"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+        "equal",
+        "_ARG_2_"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Opens _ARG_0_ Port",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "key": "ec2-security-group-opens-plaintext-port-_ARG_0_",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+    "rationale": "Ports associated with plaintext protocols have been found to be open in this security group. Plaintext protocols should be replaced with more secure alternatives, as the data in transit may be monitored and could, potentially, be subject to tampering."
+  },
+  "ec2-security-group-opens-port-range": {
+    "conditions": [
+      "and",
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id",
+        "equal",
+        "ingress"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id",
+        "containAtLeastOneOf",
+        [
+          "ALL",
+          "UDP",
+          "TCP"
+        ]
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+        "match",
+        "[0-9]+-[0-9]+"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+        "notEqual",
+        "0-65535"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+        "notEqual",
+        "1-65535"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Uses Port Range",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+    "rationale": "It was found that the security group was using port ranges. Sometimes, ranges could include unintended ports that should not be exposed. As a result, when possible, explicit port lists should be used instead"
+  },
+  "ec2-security-group-opens-port-to-all": {
+    "arg_names": [
+      "Network transport protocol"
+    ],
+    "conditions": [
+      "and",
+      [
+        "_INCLUDE_(conditions/cidr-is-all.json)",
+        "",
+        ""
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id",
+        "equal",
+        "ingress"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id",
+        "equal",
+        "_ARG_0_"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id",
+        "containNoneOf",
+        [
+          "22",
+          "25",
+          "80",
+          "443",
+          "1433",
+          "1521",
+          "3306",
+          "3389",
+          "5432",
+          "27017"
+        ]
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Opens _ARG_0_ Port to All",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "key": "ec2-security-group-opens-_ARG_0_-port-to-all",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "The security group was found to be exposing a port to all source addresses. Ports are commonly probed by automated scanning tools, and could be an indicator of sensitive services exposed to Internet. If such services need to be exposed, a restriction on the source address could help to reduce the attack surface of the infrastructure."
+  },
+  "ec2-security-group-whitelists-aws": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "inSubnets",
+        "_IP_RANGES_FROM_FILE_(aws/ip-ranges/aws.json, [])"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Whitelists AWS CIDRs",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "The AWS IP ranges contain addresses which can be assigned to EC2 instances in any AWS account, as well as services which can be used to interact with any AWS account. Consequently, allowing these ranges potentially exposes your AWS account to external interactions."
+  },
+  "ec2-security-group-whitelists-aws-ip-from-banned-region": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "inSubnets",
+        "_IP_RANGES_FROM_FILE_(aws/ip-ranges/aws.json, [])"
+      ],
+      [
+        "this",
+        "notInSubnets",
+        "_IP_RANGES_FROM_FILE_(aws/ip-ranges/aws-in-us.json, [])"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Whitelists AWS IPs Outside the USA",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "ec2-security-group-whitelists-non-elastic-ips": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "inSubnets",
+        "_IP_RANGES_FROM_FILE_(ip-ranges-from-args, [])"
+      ],
+      [
+        "this",
+        "inSubnets",
+        "_IP_RANGES_FROM_FILE_(ip-ranges-from-args, [[\"is_elastic\", \"false\", \"\"]])"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Whitelists Non-Elastic IP Addresses",
+    "keys": [
+      "ec2.regions.id.vpcs.id.security_groups.id",
+      "this"
+    ],
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "ec2-security-group-whitelists-unknown-aws": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "inSubnets",
+        "_IP_RANGES_FROM_FILE_(aws/ip-ranges/aws.json, [])"
+      ],
+      [
+        "this",
+        "notInSubnets",
+        "_IP_RANGES_FROM_FILE_(ip-ranges-from-args, [])"
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Whitelists Unknown AWS CIDRs",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "ec2-security-group-whitelists-unknown-cidrs": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "notEqual",
+        "0.0.0.0/0"
+      ],
+      [
+        "this",
+        "notEqual",
+        "::/0"
+      ],
+      [
+        "this",
+        "notInSubnets",
+        "_IP_RANGES_FROM_FILE_(aws/ip-ranges/aws.json, [])"
+      ],
+      [
+        "this",
+        "notInSubnets",
+        "_IP_RANGES_FROM_FILE_(ip-ranges-from-args, [])"
+      ],
+      [
+        "_INCLUDE_(conditions/ip-not-in-private-space.json)",
+        "",
+        ""
+      ]
+    ],
+    "dashboard_name": "Rules",
+    "description": "Security Group Whitelists Unknown CIDRs",
+    "display_path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id.rules.id.protocols.id.ports.id.cidrs.id.CIDR",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "ec2-unused-security-group": {
+    "conditions": [
+      "and",
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.",
+        "withoutKey",
+        "used_by"
+      ],
+      [
+        "ec2.regions.id.vpcs.id.security_groups.id.name",
+        "notEqual",
+        "default"
+      ]
+    ],
+    "dashboard_name": "Security groups",
+    "description": "Unused Security Group",
+    "path": "ec2.regions.id.vpcs.id.security_groups.id",
+    "rationale": " Non-default security groups were defined which were unused and may not be required. This being the case, their existence in the configuration increases the risk that they may be inappropriately assigned. The unused security groups should be reviewed and removed if no longer required.",
+    "references": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html"
+    ]
+  },
+  "elb-listener-allowing-cleartext": {
+    "conditions": [
+      "and",
+      [
+        "elb.regions.id.vpcs.id.elbs.id.listeners.id.Protocol",
+        "containNoneOf",
+        [
+          "HTTPS",
+          "SSL"
+        ]
+      ],
+      [
+        "elb.regions.id.vpcs.id.elbs.id.listeners.id.LoadBalancerPort",
+        "containNoneOf",
+        [
+          443
+        ]
+      ]
+    ],
+    "dashboard_name": "Load Balancer Listeners",
+    "description": "Load Balancer Allowing Clear Text (HTTP) Communication",
+    "display_path": "elb.regions.id.vpcs.id.elbs.id",
+    "path": "elb.regions.id.vpcs.id.elbs.id.listeners.id",
+    "rationale": "Use of a secure protocol (HTTPS or SSL) is best practice for encrypted communication. A load balancer without a listener using an encrypted protocol can be vulnerable to eavesdropping and man-in-the-middle attacks.",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-listener-config.html"
+    ]
+  },
+  "elb-no-access-logs": {
+    "conditions": [
+      "and",
+      [
+        "elb.regions.id.vpcs.id.elbs.id.attributes.AccessLog.Enabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Load Balancers",
+    "description": "Lack of ELB Access Logs",
+    "path": "elb.regions.id.vpcs.id.elbs.id",
+    "rationale": "Elastic Load Balancing provides access logs that capture detailed information about requests sent to your load balancer. Each log contains information such as the time the request was received, the client's IP address, latencies, request paths, and server responses. You can use these access logs to analyze traffic patterns and identify security issues.",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/access-log-collection.html"
+    ]
+  },
+  "elb-older-ssl-policy": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "containNoneOf",
+        [
+          "ELBSecurityPolicy-2016-08",
+          "ELBSecurityPolicy-TLS-1-1-2017-01",
+          "ELBSecurityPolicy-TLS-1-2-2017-01",
+          "ELBSecurityPolicy-TLS-1-2-Ext-2018-06",
+          "ELBSecurityPolicy-FS-2018-06",
+          "ELBSecurityPolicy-FS-1-1-2019-08",
+          "ELBSecurityPolicy-FS-1-2-2019-08",
+          "ELBSecurityPolicy-FS-1-2-Res-2019-08",
+          "ELBSecurityPolicy-FS-1-2-Res-2020-10",
+          "ELBSecurityPolicy-TLS13-1-2-2021-06",
+          "ELBSecurityPolicy-TLS13-1-2-Res-2021-06",
+          "ELBSecurityPolicy-TLS13-1-2-Ext1-2021-06",
+          "ELBSecurityPolicy-TLS13-1-2-Ext2-2021-06",
+          "ELBSecurityPolicy-TLS13-1-1-2021-06",
+          "ELBSecurityPolicy-TLS13-1-0-2021-06",
+          "ELBSecurityPolicy-TLS13-1-3-2021-06"
+        ]
+      ]
+    ],
+    "dashboard_name": "Load Balancer Listeners Security Policy",
+    "description": "Older SSL/TLS Policy",
+    "display_path": "elb.regions.id.elb_policies.id.reference_security_policy",
+    "path": "elb.regions.id.elb_policies.id.reference_security_policy",
+    "rationale": "Use of the latest TLS policies is best practice. The recommended predefined security policies are:<ul><li>ELBSecurityPolicy-2016-08</li><li>ELBSecurityPolicy-FS-2018-06</li><li>ELBSecurityPolicy-TLS-1-1-2017-01</li><li>ELBSecurityPolicy-TLS-1-2-2017-01</li><li>ELBSecurityPolicy-TLS-1-2-Ext-2018-06</li><li>ELBSecurityPolicy-FS-1-1-2019-08</li><li>ELBSecurityPolicy-FS-1-2-2019-08</li><li>ELBSecurityPolicy-FS-1-2-Res-2019-08</li><li>ELBSecurityPolicy-FS-1-2-Res-2020-10</li></ul>",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-security-policy-table.html"
+    ]
+  },
+  "elbv2-http-request-smuggling": {
+    "conditions": [
+      "and",
+      [
+        "Key",
+        "equal",
+        "routing.http.drop_invalid_header_fields.enabled"
+      ],
+      [
+        "Value",
+        "equal",
+        "false"
+      ]
+    ],
+    "dashboard_name": "Load Balancer Attributes",
+    "description": "Drop Invalid Header Fields Disabled",
+    "display_path": "elbv2.regions.id.vpcs.id.lbs.id",
+    "path": "elbv2.regions.id.vpcs.id.lbs.id.attributes.id",
+    "rationale": "Dropping invalid header fields should be enabled in order to mitigate the risk of request smuggling attacks.",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_LoadBalancerAttribute.html",
+      "https://medium.com/@emilefugulin/http-desync-attacks-with-python-and-aws-1ba07d2c860f",
+      "https://99designs.com/blog/engineering/request-smuggling/",
+      "https://portswigger.net/web-security/request-smuggling"
+    ]
+  },
+  "elbv2-listener-allowing-cleartext": {
+    "conditions": [
+      "and",
+      [
+        "elbv2.regions.id.vpcs.id.lbs.id.listeners.id.Protocol",
+        "equal",
+        "HTTP"
+      ],
+      [
+        "or",
+        [
+          "elbv2.regions.id.vpcs.id.lbs.id.listeners.id.DefaultActions",
+          "notContainString",
+          "'Type': 'redirect'"
+        ],
+        [
+          "elbv2.regions.id.vpcs.id.lbs.id.listeners.id.DefaultActions",
+          "notContainString",
+          "'Protocol': 'HTTPS'"
+        ]
+      ]
+    ],
+    "dashboard_name": "Load Balancer Listeners",
+    "description": "Load Balancer Allowing Clear Text (HTTP) Communication",
+    "display_path": "elbv2.regions.id.vpcs.id.lbs.id",
+    "path": "elbv2.regions.id.vpcs.id.lbs.id.listeners.id",
+    "rationale": "Use of a secure protocol (HTTPS or SSL) is best practice for encrypted communication. A load balancer without a listener using an encrypted protocol can be vulnerable to eavesdropping and man-in-the-middle attacks.",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-https-load-balancers.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-tls-listener.html"
+    ]
+  },
+  "elbv2-no-access-logs": {
+    "conditions": [
+      "and",
+      [
+        "Key",
+        "equal",
+        "access_logs.s3.enabled"
+      ],
+      [
+        "Value",
+        "equal",
+        "false"
+      ],
+      [
+        "or",
+        [
+          "elbv2.regions.id.vpcs.id.lbs.id.Type",
+          "equal",
+          "application"
+        ],
+        [
+          "and",
+          [
+            "elbv2.regions.id.vpcs.id.lbs.id.Type",
+            "equal",
+            "network"
+          ],
+          [
+            "elbv2.regions.id.vpcs.id.lbs._GET_VALUE_AT_(elbv2.regions.id.vpcs.id.lbs.id).listener_protocols",
+            "containAtLeastOneOf",
+            [
+              "TLS"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "dashboard_name": "Load Balancer Attributes",
+    "description": "Lack of ELBv2 Access Logs",
+    "display_path": "elbv2.regions.id.vpcs.id.lbs.id",
+    "path": "elbv2.regions.id.vpcs.id.lbs.id.attributes.id",
+    "rationale": "Elastic Load Balancing provides access logs that capture detailed information about requests sent to your load balancer. Each log contains information such as the time the request was received, the client's IP address, latencies, request paths, and server responses. You can use these access logs to analyze traffic patterns and identify security issues.<br><br>Note that for Network Load Balancers, access logs are created only if the load balancer has a TLS listener.",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.html"
+    ]
+  },
+  "elbv2-no-deletion-protection": {
+    "conditions": [
+      "and",
+      [
+        "Key",
+        "equal",
+        "deletion_protection.enabled"
+      ],
+      [
+        "Value",
+        "equal",
+        "false"
+      ]
+    ],
+    "dashboard_name": "Load Balancer Attributes",
+    "description": "Lack of Deletion Protection",
+    "display_path": "elbv2.regions.id.vpcs.id.lbs.id",
+    "path": "elbv2.regions.id.vpcs.id.lbs.id.attributes.id",
+    "rationale": "Enabling deletion protection on load balancers mitigates risks of accidental deletion.",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html#deletion-protection"
+    ]
+  },
+  "elbv2-older-ssl-policy": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "containNoneOf",
+        [
+          "ELBSecurityPolicy-2016-08",
+          "ELBSecurityPolicy-TLS-1-1-2017-01",
+          "ELBSecurityPolicy-TLS-1-2-2017-01",
+          "ELBSecurityPolicy-TLS-1-2-Ext-2018-06",
+          "ELBSecurityPolicy-FS-2018-06",
+          "ELBSecurityPolicy-FS-1-1-2019-08",
+          "ELBSecurityPolicy-FS-1-2-2019-08",
+          "ELBSecurityPolicy-FS-1-2-Res-2019-08",
+          "ELBSecurityPolicy-FS-1-2-Res-2020-10",
+          "ELBSecurityPolicy-TLS13-1-2-2021-06",
+          "ELBSecurityPolicy-TLS13-1-2-Res-2021-06",
+          "ELBSecurityPolicy-TLS13-1-2-Ext1-2021-06",
+          "ELBSecurityPolicy-TLS13-1-2-Ext2-2021-06",
+          "ELBSecurityPolicy-TLS13-1-1-2021-06",
+          "ELBSecurityPolicy-TLS13-1-0-2021-06",
+          "ELBSecurityPolicy-TLS13-1-3-2021-06"
+        ]
+      ]
+    ],
+    "dashboard_name": "Load Balancer Listeners",
+    "description": "Older SSL/TLS Policy",
+    "display_path": "elbv2.regions.id.vpcs.id.lbs.id",
+    "path": "elbv2.regions.id.vpcs.id.lbs.id.listeners.id.SslPolicy",
+    "rationale": "Use of the latest TLS policies is best practice. The recommended predefined security policies are:<ul><li>ELBSecurityPolicy-2016-08</li><li>ELBSecurityPolicy-FS-2018-06</li><li>ELBSecurityPolicy-TLS-1-1-2017-01</li><li>ELBSecurityPolicy-TLS-1-2-2017-01</li><li>ELBSecurityPolicy-TLS-1-2-Ext-2018-06</li><li>ELBSecurityPolicy-FS-1-1-2019-08</li><li>ELBSecurityPolicy-FS-1-2-2019-08</li><li>ELBSecurityPolicy-FS-1-2-Res-2019-08</li><li>ELBSecurityPolicy-FS-1-2-Res-2020-10</li></ul>",
+    "references": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html#describe-ssl-policies"
+    ]
+  },
+  "iam-assume-role-lacks-external-id-and-mfa": {
+    "conditions": [
+      "and",
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.",
+        "containAction",
+        "sts:AssumeRole"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Principal",
+        "withKeyCaseInsensitive",
+        "AWS"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Principal.AWS",
+        "isCrossAccount",
+        "_ACCOUNT_ID_"
+      ],
+      [
+        "or",
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.",
+          "withoutKey",
+          "Condition"
+        ],
+        [
+          "and",
+          [
+            "or",
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition",
+              "withoutKey",
+              "Bool"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.Bool.",
+              "withoutKey",
+              "aws:MultiFactorAuthPresent"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.Bool.aws:MultiFactorAuthPresent",
+              "notTrue",
+              ""
+            ]
+          ],
+          [
+            "or",
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition",
+              "withoutKey",
+              "BoolIfExists"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.BoolIfExists.",
+              "withoutKey",
+              "aws:MultiFactorAuthPresent"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.BoolIfExists.aws:MultiFactorAuthPresent",
+              "notTrue",
+              ""
+            ]
+          ]
+        ]
+      ],
+      [
+        "or",
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.",
+          "withoutKey",
+          "Condition"
+        ],
+        [
+          "and",
+          [
+            "or",
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition",
+              "withoutKey",
+              "StringEquals"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.StringEquals.",
+              "withoutKey",
+              "sts:ExternalId"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.StringEquals.sts:ExternalId",
+              "empty",
+              ""
+            ]
+          ],
+          [
+            "or",
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition",
+              "withoutKey",
+              "StringLike"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.StringLike.",
+              "withoutKey",
+              "sts:ExternalId"
+            ],
+            [
+              "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.StringLike.sts:ExternalId",
+              "empty",
+              ""
+            ]
+          ]
+        ]
+      ]
+    ],
+    "dashboard_name": "Roles",
+    "description": "Cross-Account AssumeRole Policy Lacks External ID and MFA",
+    "display_path": "iam.roles.id",
+    "path": "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id",
+    "rationale": "When authorizing cross-account role assumption, either an External ID or MFA should be required. If the role is intended for use by a service, an External ID can prevent \"confused deputy\" attacks. If the role is intended for use by an external user, then MFA will strengthen the authentication by requiring a second factor.",
+    "references": [
+      "https://research.nccgroup.com/2019/12/18/demystifying-aws-assumerole-and-stsexternalid/",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html"
+    ]
+  },
+  "iam-assume-role-no-mfa": {
+    "conditions": [
+      "and",
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.",
+        "containAction",
+        "sts:AssumeRole"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Principal",
+        "withKeyCaseInsensitive",
+        "AWS"
+      ],
+      [
+        "or",
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.",
+          "withoutKey",
+          "Condition"
+        ],
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition",
+          "withoutKey",
+          "Bool"
+        ],
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.Bool.",
+          "withoutKey",
+          "aws:MultiFactorAuthPresent"
+        ],
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Condition.Bool.aws:MultiFactorAuthPresent",
+          "notTrue",
+          ""
+        ]
+      ]
+    ],
+    "dashboard_name": "Roles",
+    "description": "AssumeRole Policy Lacks MFA",
+    "display_path": "iam.roles.id",
+    "path": "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id",
+    "rationale": "When authorizing assumption, MFA should be required.",
+    "references": [
+      "https://research.nccgroup.com/2019/12/18/demystifying-aws-assumerole-and-stsexternalid/"
+    ]
+  },
+  "iam-assume-role-policy-allows-all": {
+    "conditions": [
+      "and",
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.",
+        "containAction",
+        "sts:AssumeRole"
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-principal.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Roles",
+    "description": "AssumeRole Policy Allows All Principals",
+    "display_path": "iam.roles.id",
+    "path": "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id",
+    "rationale": "Setting the AssumeRole policy's principal attribute to \"AWS:*\" means that anyone is authorized to assume the role and access the AWS account.",
+    "references": [
+      "https://research.nccgroup.com/2019/12/18/demystifying-aws-assumerole-and-stsexternalid/"
+    ]
+  },
+  "iam-ec2-role-without-instances": {
+    "conditions": [
+      "and",
+      [
+        "iam.roles.id.instances_count",
+        "equal",
+        "0"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Principal.",
+        "withKey",
+        "Service"
+      ],
+      [
+        "iam.roles.id.assume_role_policy.PolicyDocument.Statement.id.Principal.Service",
+        "equal",
+        "ec2.amazonaws.com"
+      ]
+    ],
+    "dashboard_name": "Roles",
+    "description": "Unused Role for EC2 Service",
+    "display_path": "iam.roles.id",
+    "id_suffix": "instances",
+    "keys": [
+      "iam.roles.id.name",
+      "this"
+    ],
+    "path": "iam.roles.id.assume_role_policy.Statement.id.Principal",
+    "rationale": "An EC2 role is defined which is unused and may not be required. This being the case, its existence in the configuration increases the risk that it may be inappropriately assigned. The unused role should be reviewed and removed if no longer required.",
+    "references": [
+      "https://aws.amazon.com/about-aws/whats-new/2019/11/identify-unused-iam-roles-easily-and-remove-them-confidently-by-using-the-last-used-timestamp/"
+    ]
+  },
+  "iam-group-with-inline-policies": {
+    "conditions": [
+      "and",
+      [
+        "iam.groups.id.",
+        "withKey",
+        "inline_policies"
+      ],
+      [
+        "iam.groups.id.inline_policies",
+        "notEmpty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Groups",
+    "description": "Group with Inline Policies",
+    "id_suffix": "inline_policies",
+    "path": "iam.groups.id",
+    "rationale": "An inline policy is a policy that's embedded in an IAM identity (a user, group, or role). These policies are harder to audit and manage, and should be deprecated in favor of managed policies.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#best-practice-managed-vs-inline",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html"
+    ]
+  },
+  "iam-group-with-no-users": {
+    "conditions": [
+      "and",
+      [
+        "iam.groups.id.users",
+        "empty",
+        ""
+      ]
+    ],
+    "dashboard_name": "groups",
+    "description": "Group with No Users",
+    "path": "iam.groups.id",
+    "rationale": "Groups with no users should be reviewed and deleted if not necessary.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#use-groups-for-permissions"
+    ]
+  },
+  "iam-human-user-with-policies": {
+    "arg_names": [
+      "Name of IAM group",
+      "Type of policy",
+      "Path to policies"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.groups",
+        "containAtLeastOneOf",
+        "_ARG_0_"
+      ],
+      [
+        "iam.users.id.",
+        "withKey",
+        "_ARG_2_"
+      ],
+      [
+        "iam.users.id._ARG_2_",
+        "notEmpty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "Human User with _ARG_1_ Policies",
+    "id_suffix": "_ARG_1_",
+    "key": "iam-human-user-with-_ARG_1_-policies",
+    "path": "iam.users.id",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "iam-inline-policy-allows-NotActions": {
+    "arg_names": [
+      "IAM entity type"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.",
+        "withKey",
+        "NotAction"
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "Inline _ARG_0_ Policy Allows \"NotActions\"",
+    "display_path": "iam._ARG_0_s.id",
+    "key": "iam-inline-_ARG_0_-policy-allows-NotActions",
+    "path": "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id",
+    "rationale": "The combination of \"effect = allow\" and \"NotAction\" results in the policy allowing every action except those listed in the statement. The target policy does not follow the principle of least privilege because thousands of actions exist in AWS and because this policy automatically authorizes users to perform new actions created, regardless of their nature.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notaction.html",
+      "https://aws.amazon.com/blogs/security/back-to-school-understanding-the-iam-policy-grammar/"
+    ]
+  },
+  "iam-inline-policy-allows-non-sts-action": {
+    "arg_names": [
+      "IAM entity type",
+      "Service",
+      "Action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "or",
+        [
+          "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.",
+          "withoutKey",
+          "Action"
+        ],
+        [
+          "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.Action",
+          "containAtLeastOneDifferentFrom",
+          "sts:AssumeRole"
+        ]
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "Inline _ARG_0_ Policy Allows Non STS Action",
+    "display_path": "iam._ARG_0_s.id",
+    "key": "iam-inline-_ARG_0_-policy-allows-non-sts-action",
+    "path": "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id",
+    "rationale": "When the principle of least privilege is implemented by exclusively using roles for privilege management, users should only be granted permissions to assume roles. This policy may violate that organizational standard.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    ]
+  },
+  "iam-inline-policy-for-role": {
+    "arg_names": [
+      "IAM entity type",
+      "Service",
+      "Action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "or",
+        [
+          "and",
+          [
+            "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.",
+            "withKey",
+            "Action"
+          ],
+          [
+            "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.Action",
+            "containNoneOf",
+            [
+              "*",
+              "*:*"
+            ]
+          ]
+        ],
+        [
+          "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.",
+          "withKey",
+          "NotAction"
+        ]
+      ],
+      [
+        "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id.",
+        "containAction",
+        "_ARG_1_:_ARG_2_"
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-resource.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Policies",
+    "description": "Inline _ARG_0_ Policy Allows \"_ARG_1_:_ARG_2_\" For All Resources",
+    "display_path": "iam._ARG_0_s.id",
+    "key": "iam-inline-_ARG_0_-policy-allows-_ARG_1_-_ARG_2_",
+    "keys": [
+      "iam._ARG_0_s.id.inline_policies.id.name"
+    ],
+    "path": "iam._ARG_0_s.id.inline_policies.id.PolicyDocument.Statement.id",
+    "rationale": "Using \"*\" for the resource field might grant permissions to more resources than necessary, potentially introducing privilege escalation scenarios.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    ]
+  },
+  "iam-lightspin-user-action-denied-for-group": {
+    "conditions": [
+      "and",
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Deny"
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.",
+        "withKey",
+        "Resource"
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.Resource",
+        "matchInList",
+        "arn:aws:iam::[0-9]+:group/.*"
+      ],
+      [
+        "and",
+        [
+          "iam.policies.id.PolicyDocument.Statement.id.",
+          "withKey",
+          "Action"
+        ],
+        [
+          "iam.policies.id.PolicyDocument.Statement.id.Action",
+          "containAtLeastOneOf",
+          [
+            "*",
+            "iam:CreateUser",
+            "iam:GetUser",
+            "iam:UpdateUser",
+            "iam:DeleteUser",
+            "iam:GetUserPolicy",
+            "iam:PutUserPolicy",
+            "iam:DeleteUserPolicy",
+            "iam:ListUserPolicies",
+            "iam:AttachUserPolicy",
+            "iam:DetachUserPolicy",
+            "iam:ListAttachedUserPolicies",
+            "iam:SimulatePrincipalPolicy",
+            "iam:GetContextKeysForPrincipalPolicy",
+            "iam:TagUser",
+            "iam:UpdateSSHPublicKey",
+            "iam:UntagUser",
+            "iam:GetSSHPublicKey",
+            "iam:ListUserTags",
+            "iam:DeleteSSHPublicKey",
+            "iam:GetLoginProfile",
+            "iam:GetAccessKeyLastUsed",
+            "iam:UpdateLoginProfile",
+            "iam:UploadSigningCertificate",
+            "iam:DeleteLoginProfile",
+            "iam:ListSigningCertificates",
+            "iam:CreateLoginProfile",
+            "iam:UpdateSigningCertificate",
+            "iam:EnableMFADevice",
+            "iam:DeleteSigningCertificate",
+            "iam:ResyncMFADevice",
+            "iam:ListServiceSpecificCredentials",
+            "iam:ListMFADevices",
+            "iam:ResetServiceSpecificCredential",
+            "iam:DeactivateMFADevice",
+            "iam:CreateServiceSpecificCredential",
+            "iam:ChangePassword",
+            "iam:UpdateServiceSpecificCredential",
+            "iam:CreateAccessKey",
+            "iam:DeleteServiceSpecificCredential",
+            "iam:ListAccessKeys",
+            "iam:PutUserPermissionsBoundary",
+            "iam:UpdateAccessKey",
+            "iam:DeleteUserPermissionsBoundary",
+            "iam:DeleteAccessKey",
+            "iam:ListGroupsForUser",
+            "iam:ListSSHPublicKeys",
+            "iam:UploadSSHPublicKey"
+          ]
+        ]
+      ]
+    ],
+    "dashboard_name": "Policies",
+    "description": "Policy with Denied User Actions for Group Objects",
+    "display_path": "iam.policies.id",
+    "path": "iam.policies.id.PolicyDocument.Statement.id",
+    "rationale": "When a deny policy is specified for User object actions on a group resource, this will only affect the specific IAM group but not the group members. This could lead to privilege escalation if the user can perform other privileged actions targeting the specific members of the group.",
+    "references": [
+      "https://blog.lightspin.io/aws-iam-groups-authorization-bypass",
+      "https://github.com/lightspin-tech/red-shadow"
+    ],
+    "remediation": "Define all relevant users in the resource field of the affected policies to avoid ineffective IAM actions and deny all group actions. The alternative would be to use the condition \"iam:ResourceTag\" in the policy."
+  },
+  "iam-managed-policy-allows-NotActions": {
+    "conditions": [
+      "and",
+      [
+        "iam.policies.id.arn",
+        "notContainString",
+        "arn:aws:iam::aws:policy/aws-service-role"
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.",
+        "withKey",
+        "NotAction"
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "Managed Policy Allows \"NotActions\"",
+    "display_path": "iam.policies.id",
+    "path": "iam.policies.id.PolicyDocument.Statement.id",
+    "rationale": "The combination of \"effect = allow\" and \"NotAction\" results in the policy allowing every action except those listed in the statement. The target policy does not follow the principle of least privilege because thousands of actions exist in AWS and because this policy automatically authorizes users to perform new actions created, regardless of their nature.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notaction.html",
+      "https://aws.amazon.com/blogs/security/back-to-school-understanding-the-iam-policy-grammar/"
+    ]
+  },
+  "iam-managed-policy-allows-full-privileges": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.24",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.22",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.policies.id.arn",
+        "notContainString",
+        "arn:aws:iam::aws:policy/aws-service-role"
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "and",
+        [
+          "iam.policies.id.PolicyDocument.Statement.id.",
+          "withKey",
+          "Action"
+        ],
+        [
+          "iam.policies.id.PolicyDocument.Statement.id.Action",
+          "containAtLeastOneOf",
+          [
+            "*",
+            "*:*"
+          ]
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "iam.policies.id.PolicyDocument.Statement.id"
+        ]
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.Resource",
+        "containAtLeastOneOf",
+        [
+          "*"
+        ]
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "Managed Policy Allows All Actions",
+    "display_path": "iam.policies.id",
+    "path": "iam.policies.id.PolicyDocument.Statement.id",
+    "rationale": "Providing full privileges instead of restricting to the minimum set of permissions that the principal requires exposes the resources to potentially unwanted actions.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "https://aws.amazon.com/blogs/security/back-to-school-understanding-the-iam-policy-grammar/"
+    ],
+    "remediation": "Ensure no managed policies are configured with <samp>Effect: Allow</samp>, <samp>Action: *</samp> and <samp>Resource: *</samp>"
+  },
+  "iam-managed-policy-allows-non-sts-action": {
+    "arg_names": [
+      "Service",
+      "Action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.policies.id.arn",
+        "notContainString",
+        "arn:aws:iam::aws:policy/aws-service-role"
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "or",
+        [
+          "iam.policies.id.PolicyDocument.Statement.id.",
+          "withoutKey",
+          "Action"
+        ],
+        [
+          "iam.policies.id.PolicyDocument.Statement.id.Action",
+          "containAtLeastOneDifferentFrom",
+          "sts:AssumeRole"
+        ]
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "Managed Policy Allows Non STS Action",
+    "display_path": "iam.policies.id",
+    "path": "iam.policies.id.PolicyDocument.Statement.id",
+    "rationale": "When the principle of least privilege is implemented by exclusively using roles for privilege management, users should only be granted permissions to assume roles. This policy may violate that organizational standard.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    ]
+  },
+  "iam-managed-policy-for-role": {
+    "arg_names": [
+      "Service",
+      "Action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.policies.id.arn",
+        "notContainString",
+        "arn:aws:iam::aws:policy/aws-service-role"
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "or",
+        [
+          "and",
+          [
+            "iam.policies.id.PolicyDocument.Statement.id.",
+            "withKey",
+            "Action"
+          ],
+          [
+            "iam.policies.id.PolicyDocument.Statement.id.Action",
+            "containNoneOf",
+            [
+              "*",
+              "*:*"
+            ]
+          ]
+        ],
+        [
+          "iam.policies.id.PolicyDocument.Statement.id.",
+          "withKey",
+          "NotAction"
+        ]
+      ],
+      [
+        "iam.policies.id.PolicyDocument.Statement.id.",
+        "containAction",
+        "_ARG_0_:_ARG_1_"
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-resource.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "iam.policies.id.PolicyDocument.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "iam.policies.id.PolicyDocument.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "Managed Policy Allows \"_ARG_0_:_ARG_1_\" For All Resources",
+    "display_path": "iam.policies.id",
+    "key": "iam-managed-policy-allows-_ARG_0_-_ARG_1_",
+    "keys": [
+      "iam.policies.id.name"
+    ],
+    "path": "iam.policies.id.PolicyDocument.Statement.id",
+    "rationale": "Using \"*\" for the resource field might grant permissions to more resources than necessary, potentially introducing privilege escalation scenarios.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    ]
+  },
+  "iam-managed-policy-no-attachments": {
+    "conditions": [
+      "and",
+      [
+        "iam.policies.id.attached_to",
+        "empty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Policies",
+    "description": "Managed Policy Not Attached to Any Entity",
+    "display_path": "iam.policies.id",
+    "path": "iam.policies.id",
+    "rationale": "Customer Managed policies should be reviewed and deleted if not necessary.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html#customer-managed-policies"
+    ]
+  },
+  "iam-no-support-role": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.22",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.20",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.policies.id.arn",
+        "equal",
+        "arn:aws:iam::aws:policy/AWSSupportAccess"
+      ],
+      [
+        "iam.policies.id.attached_to",
+        "empty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Policies",
+    "description": "No Authorized User to Manage Incidents with AWS Support",
+    "display_path": "iam.policies.id",
+    "path": "iam.policies.id",
+    "rationale": "The <samp>arn:aws:iam::aws:policy/AWSSupportAccess</samp> AWS Managed Policy was not found to be attached to any principal. There should be at least one user authorized to manage incidents with AWS Support.",
+    "remediation": "Attach the AWSSupportAccess to a role or group"
+  },
+  "iam-password-policy-expiration-threshold": {
+    "arg_names": [
+      "Maximum password age"
+    ],
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.11",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.11",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.11",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "iam.password_policy.ExpirePasswords",
+        "false",
+        ""
+      ],
+      [
+        "iam.password_policy.MaxPasswordAge",
+        "moreThan",
+        "_ARG_0_"
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Passwords Expire after _ARG_0_ Days",
+    "display_path": "iam.password_policy.MaxPasswordAge",
+    "id_suffix": "MaxPasswordAge",
+    "path": "iam.password_policy",
+    "rationale": "Password expiration is disabled, or expiration time is set to a too high value. As a result, compromised credentials could be used by potential attackers for a larger period of time. Periodic password change enforced with an appropriate password expiration policy could help to mitigate this issue.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.11"
+    ],
+    "remediation": "Enable password expiration and set the expiration period to 90 days or less"
+  },
+  "iam-password-policy-minimum-length": {
+    "arg_names": [
+      "Minimum password length"
+    ],
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.9",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.9",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.9",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "this",
+        "lessThan",
+        "_ARG_0_"
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Minimum Password Length Too Short",
+    "path": "iam.password_policy.MinimumPasswordLength",
+    "rationale": "The password policy did not enforce a minimum of _ARG_0_ characters. As a result, password complexity requirements were not in line with security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.9",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_complex-password",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/best-practices_member-acct.html#best-practices_mbr-acct_complex-password"
+    ],
+    "remediation": "Ensure the password policy is configured to require a minimum length"
+  },
+  "iam-password-policy-no-expiration": {
+    "conditions": [
+      "or",
+      [
+        "this",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Password Expiration Disabled",
+    "path": "iam.password_policy.ExpirePasswords",
+    "rationale": "Password expiration is disabled. As a result, compromised credentials could be used by potential attackers for a indefinite amount of time. Periodic password change enforced with an appropriate password expiration policy could help to mitigate this issue.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.11"
+    ]
+  },
+  "iam-password-policy-no-lowercase-required": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.6",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.6",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.6",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "this",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Password Policy Lacks Lowercase Requirement",
+    "path": "iam.password_policy.RequireLowercaseCharacters",
+    "rationale": "The password policy did not require the use of at least one lowercase character. As a result, password complexity requirements were not in line with security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.6",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_complex-password",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/best-practices_member-acct.html#best-practices_mbr-acct_complex-password"
+    ],
+    "remediation": "Ensure the password policy is configured to require at least one lowercase letter"
+  },
+  "iam-password-policy-no-number-required": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.8",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.8",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.8",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "this",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Password Policy Lacks Number Requirement",
+    "path": "iam.password_policy.RequireNumbers",
+    "rationale": "The password policy did not require the use of at least one number. As a result, password complexity requirements were not in line with security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.8",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_complex-password",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/best-practices_member-acct.html#best-practices_mbr-acct_complex-password"
+    ],
+    "remediation": "Ensure the password policy is configured to require at least one number"
+  },
+  "iam-password-policy-no-symbol-required": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.7",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.7",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.7",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "this",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Password Policy Lacks Symbol Requirement",
+    "path": "iam.password_policy.RequireSymbols",
+    "rationale": "The password policy did not require the use of at least one special character. As a result, password complexity requirements were not in line with security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.7",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_complex-password",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/best-practices_member-acct.html#best-practices_mbr-acct_complex-password"
+    ],
+    "remediation": "Ensure the password policy is configured to require at least one symbol"
+  },
+  "iam-password-policy-no-uppercase-required": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.5",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.5",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.5",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "this",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Password Policy Lacks Uppercase Requirement",
+    "path": "iam.password_policy.RequireUppercaseCharacters",
+    "rationale": "The password policy did not require the use of at least one uppercase character. As a result, password complexity requirements were not in line with security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.5",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_complex-password",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/best-practices_member-acct.html#best-practices_mbr-acct_complex-password"
+    ],
+    "remediation": "Ensure the password policy is configured to require at least one uppercase letter"
+  },
+  "iam-password-policy-reuse-enabled": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.10",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.10",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.10",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "this",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Password policy",
+    "description": "Password Policy Allows the Reuse of Passwords",
+    "path": "iam.password_policy.PasswordReusePrevention",
+    "rationale": "The password policy allowed password reuse. As a result, password complexity requirements were not in line with security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.10"
+    ],
+    "remediation": "Ensure the password policy is configured to prevent password reuse"
+  },
+  "iam-role-with-inline-policies": {
+    "conditions": [
+      "and",
+      [
+        "iam.roles.id.",
+        "withKey",
+        "inline_policies"
+      ],
+      [
+        "iam.roles.id.inline_policies",
+        "notEmpty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Roles",
+    "description": "Role with Inline Policies",
+    "id_suffix": "inline_policies",
+    "path": "iam.roles.id",
+    "rationale": "An inline policy is a policy that's embedded in an IAM identity (a user, group, or role). These policies are harder to audit and manage, and should be deprecated in favor of managed policies.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#best-practice-managed-vs-inline",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html"
+    ]
+  },
+  "iam-root-account-no-hardware-mfa": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.13",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.14",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.14",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.credential_reports.id.name",
+        "equal",
+        "<root_account>"
+      ],
+      [
+        "or",
+        [
+          "iam.credential_reports.id.mfa_active",
+          "notTrue",
+          ""
+        ],
+        [
+          "iam.credential_reports.id.mfa_active_hardware",
+          "false",
+          ""
+        ]
+      ],
+      [
+        "iam.credential_reports.id.partition",
+        "notEqual",
+        "aws-us-gov"
+      ]
+    ],
+    "dashboard_name": "Accounts",
+    "description": "Root Account without Hardware MFA",
+    "id_suffix": "mfa_active_hardware",
+    "keys": [
+      "this"
+    ],
+    "path": "iam.credential_reports.id",
+    "rationale": "The root account is the most privileged user in an account. MFA adds an extra layer of protection on top of a user name and password. With MFA enabled, when a user signs in to an AWS website, they're prompted for their user name and password and for an authentication code from their AWS MFA device.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.13",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_mfa"
+    ],
+    "remediation": "Enable MFA for the root account"
+  },
+  "iam-root-account-no-mfa": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.13",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.13",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.credential_reports.id.name",
+        "equal",
+        "<root_account>"
+      ],
+      [
+        "iam.credential_reports.id.mfa_active",
+        "notTrue",
+        ""
+      ],
+      [
+        "iam.credential_reports.id.partition",
+        "notEqual",
+        "aws-us-gov"
+      ]
+    ],
+    "dashboard_name": "Accounts",
+    "description": "Root Account without MFA",
+    "id_suffix": "mfa_active",
+    "keys": [
+      "this"
+    ],
+    "path": "iam.credential_reports.id",
+    "rationale": "The root account is the most privileged user in an account. MFA adds an extra layer of protection on top of a user name and password. With MFA enabled, when a user signs in to an AWS website, they're prompted for their user name and password and for an authentication code from their AWS MFA device.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-cis-controls-1.13",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_mfa"
+    ],
+    "remediation": "Enable MFA for the root account"
+  },
+  "iam-root-account-used-recently": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.1",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.1",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.1",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.credential_reports.id.password_last_used",
+        "notNull",
+        ""
+      ],
+      [
+        "iam.credential_reports.id.password_last_used",
+        "newerThan",
+        [
+          "90",
+          "days"
+        ]
+      ],
+      [
+        "iam.credential_reports.id.name",
+        "equal",
+        "<root_account>"
+      ]
+    ],
+    "dashboard_name": "Root account",
+    "description": "Root Account Used Recently",
+    "id_suffix": "password_last_used",
+    "path": "iam.credential_reports.id",
+    "rationale": "The root account is the most privileged user in an account. As a best practice, the root account should only be used when required for root-only tasks.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-standards-cis-controls-1.1",
+      "https://docs.aws.amazon.com/general/latest/gr/aws_tasks-that-require-root.html",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-use",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_review-access",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_document-processes",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_monitor-access"
+    ],
+    "remediation": "Follow the remediation instructions of the Ensure IAM policies are attached only to groups or roles recommendation"
+  },
+  "iam-root-account-with-active-certs": {
+    "conditions": [
+      "and",
+      [
+        "iam.credential_reports.id.name",
+        "equal",
+        "<root_account>"
+      ],
+      [
+        "or",
+        [
+          "iam.credential_reports.id.cert_1_active",
+          "true",
+          ""
+        ],
+        [
+          "iam.credential_reports.id.cert_2_active",
+          "true",
+          ""
+        ]
+      ]
+    ],
+    "dashboard_name": "Root account",
+    "description": "Root Account Has Active X.509 Certs",
+    "path": "iam.credential_reports.id",
+    "rationale": "Root account X.509 certificates should be deleted as they may be used to make SOAP-protocol requests in the context of the root account.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-standards-cis-controls-1.1",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-use"
+    ]
+  },
+  "iam-root-account-with-active-keys": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.12",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.12",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.12",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.credential_reports.id.name",
+        "equal",
+        "<root_account>"
+      ],
+      [
+        "or",
+        [
+          "iam.credential_reports.id.access_key_1_active",
+          "true",
+          ""
+        ],
+        [
+          "iam.credential_reports.id.access_key_2_active",
+          "true",
+          ""
+        ]
+      ]
+    ],
+    "dashboard_name": "Root account",
+    "description": "Root Account Has Active Keys",
+    "path": "iam.credential_reports.id",
+    "rationale": "AWS root account access keys should be deleted as they provide unrestricted access to the AWS Account.",
+    "references": [
+      "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html#securityhub-standards-cis-controls-1.1",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-use",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_review-access",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html#best-practices_mgmt-acct_document-processes"
+    ],
+    "remediation": "Delete or disable active root account access keys"
+  },
+  "iam-service-user-with-password": {
+    "arg_names": [
+      "Group for service users"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.",
+        "withKey",
+        "LoginProfile"
+      ],
+      [
+        "iam.users.id.groups",
+        "containAtLeastOneOf",
+        "_ARG_0_"
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "Service User with Password Enabled",
+    "path": "iam.users.id",
+    "rationale": "A user meant to be used for a service or application not hosted in AWS was found to have password authentication enabled. This goes against security best practice, which recommends that these types of users should only have API authentication enabled, to minimize the likeliness of account compromise."
+  },
+  "iam-unused-credentials-not-disabled": {
+    "arg_names": [
+      "Period in days"
+    ],
+    "class_suffix": "unused_credentials",
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.3",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.3",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.3",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "and",
+        [
+          "iam.credential_reports.id.password_enabled",
+          "true",
+          ""
+        ],
+        [
+          "and",
+          [
+            "iam.credential_reports.id.password_last_used",
+            "notNull",
+            ""
+          ],
+          [
+            "iam.credential_reports.id.password_last_used",
+            "olderThan",
+            [
+              "_ARG_0_",
+              "days"
+            ]
+          ]
+        ]
+      ],
+      [
+        "and",
+        [
+          "iam.credential_reports.id.access_key_1_active",
+          "true",
+          ""
+        ],
+        [
+          "and",
+          [
+            "iam.credential_reports.id.access_key_1_last_used_date",
+            "notNull",
+            ""
+          ],
+          [
+            "iam.credential_reports.id.access_key_1_last_used_date",
+            "olderThan",
+            [
+              "_ARG_0_",
+              "days"
+            ]
+          ]
+        ]
+      ],
+      [
+        "and",
+        [
+          "iam.credential_reports.id.access_key_2_active",
+          "true",
+          ""
+        ],
+        [
+          "and",
+          [
+            "iam.credential_reports.id.access_key_2_last_used_date",
+            "notNull",
+            ""
+          ],
+          [
+            "iam.credential_reports.id.access_key_2_last_used_date",
+            "olderThan",
+            [
+              "_ARG_0_",
+              "days"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "Credentials Unused for _ARG_0_ Days or Greater Are Not Disabled",
+    "path": "iam.credential_reports.id",
+    "rationale": "Disabling or removing unnecessary credentials will reduce the window of opportunity for compromised accounts to be used.",
+    "remediation": "Ensure that all credentials (including passwords and access keys) have been used and changed in the last _ARG_0_ days"
+  },
+  "iam-user-no-key-rotation": {
+    "arg_names": [
+      "Key status",
+      "Rotation period"
+    ],
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.4",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.4",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.4",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.AccessKeys.id.Status",
+        "equal",
+        "_ARG_0_"
+      ],
+      [
+        "iam.users.id.AccessKeys.id.CreateDate",
+        "olderThan",
+        [
+          "_ARG_1_",
+          "days"
+        ]
+      ]
+    ],
+    "dashboard_name": "Access keys",
+    "description": "Lack of Key Rotation for _ARG_1_ Days (Key Status: _ARG_0_)",
+    "display_path": "iam.users.id",
+    "key": "iam-user-no-_ARG_0_-key-rotation.json",
+    "path": "iam.users.id.AccessKeys.id",
+    "rationale": "In case of access key compromise, the lack of credential rotation increases the period during which an attacker has access to the AWS account.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#rotate-credentials"
+    ],
+    "remediation": "Rotate access keys that have not been changed recently"
+  },
+  "iam-user-not-in-category-group": {
+    "arg_names": [
+      "Category groups"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.groups",
+        "containNoneOf",
+        "_ARG_0_"
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "User Not in Category Group",
+    "id_suffix": "user_groups",
+    "path": "iam.users.id",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "iam-user-not-in-common-group": {
+    "arg_names": [
+      "Common group"
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.groups",
+        "containNoneOf",
+        "_ARG_0_"
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "User Not in Common Group",
+    "id_suffix": "user_groups",
+    "path": "iam.users.id",
+    "rationale": "This configuration goes against organizational policies."
+  },
+  "iam-user-unused-access-key-initial-setup": {
+    "class_suffix": "unused_access_keys",
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.23",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.21",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "and",
+        [
+          "iam.credential_reports.id.access_key_1_active",
+          "true",
+          ""
+        ],
+        [
+          "iam.credential_reports.id.access_key_1_last_used_date",
+          "equal",
+          "None"
+        ]
+      ],
+      [
+        "and",
+        [
+          "iam.credential_reports.id.access_key_2_active",
+          "true",
+          ""
+        ],
+        [
+          "iam.credential_reports.id.access_key_2_last_used_date",
+          "equal",
+          "None"
+        ]
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "Users with Access Keys Created during Initial Setup and Not Used",
+    "path": "iam.credential_reports.id",
+    "rationale": "Not creating access keys during initial user setup will avoid unnecessary management work and give more control over keys used somewhere in the organization.",
+    "remediation": "Do not setup access keys during initial user setup. Instead, require users to create the keys themselves or put in a support ticket to have them created"
+  },
+  "iam-user-with-multiple-access-keys": {
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.AccessKeys",
+        "lengthMoreThan",
+        "1"
+      ],
+      [
+        "iam.users.id.AccessKeys.0.Status",
+        "equal",
+        "Active"
+      ],
+      [
+        "iam.users.id.AccessKeys.1.Status",
+        "equal",
+        "Active"
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "User with Multiple API Keys",
+    "id_suffix": "multiple_api_keys",
+    "keys": [
+      "iam.users.id.name",
+      "iam.users.id.AccessKeys"
+    ],
+    "path": "iam.users.id",
+    "rationale": "The user was configured to have more than one active API keys associated with the account. Redundant or unused API keys should be removed.",
+    "references": [
+      "https://docs.aws.amazon.com/general/latest/gr/aws-access-keys-best-practices.html"
+    ]
+  },
+  "iam-user-with-password-and-key": {
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.",
+        "withKey",
+        "LoginProfile"
+      ],
+      [
+        "iam.users.id.AccessKeys",
+        "notEmpty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "User with Password and Keys Enabled",
+    "id_suffix": "password_and_keys",
+    "keys": [
+      "iam.users.id.name"
+    ],
+    "path": "iam.users.id",
+    "rationale": "The user was found to have configured with both password and API keys for authentication. This is considered against security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/general/latest/gr/aws-access-keys-best-practices.html",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_admin-change-user.html"
+    ]
+  },
+  "iam-user-with-policies": {
+    "arg_names": [
+      "Type of policy",
+      "Path to policies"
+    ],
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.15",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.16",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.16",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.",
+        "withKey",
+        "_ARG_1_"
+      ],
+      [
+        "iam.users.id._ARG_1_",
+        "notEmpty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "User with _ARG_0_ Policies",
+    "id_suffix": "_ARG_1_",
+    "key": "iam-user-with-_ARG_0_-policies",
+    "path": "iam.users.id",
+    "rationale": "The user was found to be attached to inline policies. This can increase the complexity in user and policy management, and increase the risk of the user being assigned or retaining excessive permissions.",
+    "remediation": "Ensure IAM policies are only attached to groups or roles"
+  },
+  "iam-user-without-mfa": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.2",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.2",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "1.2",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "iam.users.id.",
+        "withKey",
+        "LoginProfile"
+      ],
+      [
+        "iam.users.id.MFADevices",
+        "empty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Users",
+    "description": "User without MFA",
+    "id_suffix": "mfa_enabled",
+    "keys": [
+      "iam.users.id.name"
+    ],
+    "path": "iam.users.id",
+    "rationale": "All IAM users should have MFA. MFA adds an extra layer of protection on top of a user name and password. With MFA enabled, when a user signs in to an AWS website, they're prompted for their user name and password and for an authentication code from their AWS MFA device.",
+    "references": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#enable-mfa-for-privileged-users",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/best-practices_member-acct.html#best-practices_mbr-acct_mfa"
+    ],
+    "remediation": "Enable MFA for all users in the AWS account"
+  },
+  "kms-cmk-rotation-disabled": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.8",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.8",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.8",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "kms.regions.id.keys.id.rotation_enabled",
+        "false",
+        ""
+      ],
+      [
+        "kms.regions.id.keys.id.origin",
+        "equal",
+        "AWS_KMS"
+      ],
+      [
+        "kms.regions.id.keys.id.key_manager",
+        "equal",
+        "CUSTOMER"
+      ],
+      [
+        "kms.regions.id.keys.id.key_enabled",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Keys",
+    "description": "KMS Customer Master Keys (CMKs) with Rotation Disabled",
+    "display_path": "kms.regions.id.keys.id",
+    "id_suffix": "rotation_enabled",
+    "path": "kms.regions.id.keys.id",
+    "rationale": "Cryptographic best practices discourage extensive reuse of encryption keys. Consequently, Customer Master Keys (CMKs) should be rotated to prevent usage of compromised keys.<br><br>Note that AWS KMS supports optional automatic key rotation only for customer managed CMKs.",
+    "references": [
+      "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+    ],
+    "remediation": "For every KMS Customer Master Keys (CMKs), ensure that Rotate this key every year is enabled"
+  },
+  "logs-no-alarm-aws-configuration-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.9",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.9",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.9",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.aws_configuration_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"AWS Configuration Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to monitor AWS configuration changes. Monitoring for AWS configuration changes will help ensure sustained visibility to changes performed in the AWS account.",
+    "remediation": "Enable a CloudWatch alarm to detect AWS configuration changes."
+  },
+  "logs-no-alarm-cloudtrail-configuration-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.5",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.5",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.5",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.cloudtrail_configuration_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"CloudTrail Configuration Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to monitor CloudTrail configuration changes. Monitoring for CloudTrail policy changes will help ensure sustained visibility to activities performed in the AWS account.",
+    "remediation": "Enable a CloudWatch alarm to monitor CloudTrail configuration changes."
+  },
+  "logs-no-alarm-cmk-deletion": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.7",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.7",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.7",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.cmk_deletion",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Disabled or Deleted Master Keys\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to alert about disabled or deleted master keys. Monitoring for disabled or deleted master keys can prevent permanent loss of data encrypted with such keys.",
+    "remediation": "Enable a CloudWatch alarm to detect recently disabled or deleted master keys."
+  },
+  "logs-no-alarm-console-authentication-failures": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.6",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.6",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.6",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.console_authentication_failures",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Failed Console Authentications\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm for failed console authentication requests. Monitoring for failed console authentications can decrease the lead time to detect brute force attacks.",
+    "remediation": "Enable a CloudWatch alarm to monitor failed authentication attempts."
+  },
+  "logs-no-alarm-iam-policy-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.4",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.4",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.4",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.iam_policy_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"IAM Policy Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to monitor IAM policy changes. Monitoring for IAM policy changes will help ensure authentication and authorization control remain intact.",
+    "remediation": "Enable a CloudWatch alarm to monitor the usage of the root account."
+  },
+  "logs-no-alarm-nacl-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.11",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.11",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.11",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.nacl_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Network Access Control Lists Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to detect changes to NACL. Monitoring for NACL changes will help ensure that no service or resource is unintentionally exposed.",
+    "remediation": "Enable a CloudWatch alarm to detect NACL changes."
+  },
+  "logs-no-alarm-network-gateways-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.12",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.12",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.12",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.network_gateways_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Network Gateways Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to monitor changes in network gateways. Monitoring for network gateways changes will help ensure that all traffic traverses the VPC border via a controlled path.",
+    "remediation": "Enable a CloudWatch alarm to detect network gateways changes."
+  },
+  "logs-no-alarm-root-usage": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.3",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.3",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.3",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.root_usage",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Root Account Usage\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm for the usage of the root account. Monitoring for root account log ins will provide visibility into the use of a fully privileged account.",
+    "remediation": "Enable a CloudWatch alarm to monitor the usage of the root account."
+  },
+  "logs-no-alarm-route-table-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.13",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.13",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.13",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.route_table_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Route Table Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to monitor changes in route tables. Monitoring for route table changes will help ensure that all VPC traffic flows thorough an expected path.",
+    "remediation": "Enable a CloudWatch alarm to detect route table changes."
+  },
+  "logs-no-alarm-s3-policy-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.8",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.8",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.8",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.s3_policy_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"S3 Bucket Policy Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to detect changes in S3 bucket policy changes. Monitoring for changes in S3 bucket policy changes may reduce the time to detect and fix permissive policies on sensitive S3 buckets.",
+    "remediation": "Enable a CloudWatch alarm to detect policy changes in S3 buckets."
+  },
+  "logs-no-alarm-security-group-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.10",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.10",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.10",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.security_group_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Security Group Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to monitor changes to security groups. Monitoring for security group changes will help ensure that no service or resource is unintentionally exposed.",
+    "remediation": "Enable a CloudWatch alarm to monitor security group changes."
+  },
+  "logs-no-alarm-signin-without-mfa": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.2",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.2",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.2",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.console_login_mfa",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Console Logins without MFA\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm for console log ins without MFA. Monitoring for console log ins without MFA will provide visibility into the use of accounts not protected by Multi Factor Authentication (MFA).",
+    "remediation": "Enable a CloudWatch alarm to monitor console log ins without MFA."
+  },
+  "logs-no-alarm-unauthorized-api-calls": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.1",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.1",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.1",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.unauthorized_api_calls",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"Unauthorized API Calls\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm for unauthorized API calls. Monitoring for unauthorized API calls helps reveal application errors and detect malicious activity.",
+    "remediation": "Enable a CloudWatch alarm to monitor unauthorized API calls."
+  },
+  "logs-no-alarm-vpc-changes": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.14",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.14",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "3.14",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "cloudwatch.regions.id.metric_filters_pattern_checks.vpc_changes",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Alarms",
+    "description": "No CloudWatch Alarm for \"VPC Changes\"",
+    "path": "cloudwatch.regions.id.metric_filters.id",
+    "rationale": "There was no CloudWatch alarm to monitor VPC changes. Monitoring for VPC changes will help ensure authentication and authorization controls remain intact.",
+    "remediation": "Enable a CloudWatch alarm to detect VPC changes."
+  },
+  "rds-instance-backup-disabled": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.is_read_replica",
+        "false",
+        ""
+      ],
+      [
+        "rds.regions.id.vpcs.id.instances.id.BackupRetentionPeriod",
+        "lessThan",
+        "1"
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Instance Backups Disabled",
+    "id_suffix": "BackupRetentionPeriod",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "The backup retention period is a period of time between 0 and 35 days for which you can perform a point-in-time restore. Setting the backup retention period to 0 disables automated backups. Backups should be enabled to enable disaster recovery.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html",
+      "https://aws.amazon.com/rds/details/backup/",
+      "https://aws.amazon.com/rds/faqs/"
+    ]
+  },
+  "rds-instance-ca-certificate-deprecated": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.CACertificateIdentifier",
+        "containAtLeastOneOf",
+        [
+          "rds-ca-2015"
+        ]
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Deprecated Certificate Authority Assigned to RDS Instance",
+    "id_suffix": "CACertificateIdentifier",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "Amazon Web Services is deprecating the RDS Certificate Authority created in 2015 (rds-ca-2015). Any endpoints using TLS to protect RDS communications will fail after March 5th, 2020.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL-certificate-rotation.html"
+    ]
+  },
+  "rds-instance-no-minor-upgrade": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.AutoMinorVersionUpgrade",
+        "false",
+        ""
+      ],
+      [
+        "rds.regions.id.vpcs.id.instances.id.Engine",
+        "notEqual",
+        "sqlserver-se"
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Auto Minor Version Upgrade Disabled",
+    "id_suffix": "AutoMinorVersionUpgrade",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "Auto Minor Version Upgrade is a feature that you can enable to have your database automatically upgraded when a new minor database engine version is available. Minor version upgrades often patch security vulnerabilities and fix bugs, and therefor should be applied.",
+    "references": [
+      "https://aws.amazon.com/blogs/database/best-practices-for-upgrading-amazon-rds-to-major-and-minor-versions-of-postgresql/",
+      "https://aws.amazon.com/about-aws/whats-new/2018/12/amazon-rds-enhances-auto-minor-version-upgrades/"
+    ]
+  },
+  "rds-instance-publicly-accessible": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.PubliclyAccessible",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "RDS Instance Publicly Accessible",
+    "id_suffix": "PubliclyAccessible",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "Instances should not be publicly accessible as this risks exposing sensitive data.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html#USER_VPC.Hiding"
+    ]
+  },
+  "rds-instance-short-backup-retention-period": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.BackupRetentionPeriod",
+        "moreThan",
+        "0"
+      ],
+      [
+        "rds.regions.id.vpcs.id.instances.id.BackupRetentionPeriod",
+        "lessThan",
+        "30"
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Short Backup Retention Period",
+    "id_suffix": "BackupRetentionPeriod",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "The backup retention period is a period of time between 0 and 35 days for which you can perform a point-in-time restore. Setting the backup retention period to 0 disables automated backups.<br><br>It is recommended that the retention period is set to at least 30 days. Having a short retention period will impact how far back in time the database can be restored to, and may affect integrity and availability of data.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html",
+      "https://aws.amazon.com/rds/details/backup/",
+      "https://aws.amazon.com/rds/faqs/"
+    ]
+  },
+  "rds-instance-single-az": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.MultiAZ",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Single AZ RDS Instance",
+    "id_suffix": "MultiAZ",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "In case of failure, with a single-AZ deployment configuration, should an availability zone specific database failure occur, Amazon RDS can not automatically fail over to the standby availability zone.",
+    "references": [
+      "https://aws.amazon.com/rds/features/multi-az/"
+    ]
+  },
+  "rds-instance-storage-not-encrypted": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.StorageEncrypted",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Instance Storage Not Encrypted",
+    "id_suffix": "StorageEncrypted",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "Data-at-rest should be encrypted.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+    ]
+  },
+  "rds-postgres-instance-with-invalid-certificate": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.instances.id.Engine",
+        "equal",
+        "postgres"
+      ],
+      [
+        "rds.regions.id.vpcs.id.instances.id.DBInstanceStatus",
+        "notEqual",
+        "creating"
+      ],
+      [
+        "rds.regions.id.vpcs.id.instances.id.InstanceCreateTime",
+        "priorToDate",
+        "08/05/2014"
+      ]
+    ],
+    "dashboard_name": "Instances",
+    "description": "Legacy SSL Certificate (PostgreSQL)",
+    "id_suffix": "pgsslcert",
+    "path": "rds.regions.id.vpcs.id.instances.id",
+    "rationale": "This instance was created prior to August 5, 2014. Consequently, it uses the DB instance endpoint in the Common Name (CN) field of the SSL certificate. Prior to August 5, 2014, SSL certificate verification was not available for VPC-based SQL Server instances. If you have a VPC-based SQL Server DB instance that was created before August 5, 2014, and you want to use SSL certificate verification and ensure that the instance endpoint is included as the CN for the SSL certificate for that DB instance, then rename the instance. When you rename a DB instance, a new certificate is deployed and the instance is rebooted to enable the new certificate.",
+    "references": [
+      "https://aws.amazon.com/about-aws/whats-new/2017/02/amazon-rds-for-sql-server-supports-forced-ssl/",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.Concepts.General.SSL.Using.html"
+    ]
+  },
+  "rds-security-group-allows-all": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.security_groups.id.ip_ranges",
+        "containAtLeastOneOf",
+        [
+          "0.0.0.0/0",
+          "::/0"
+        ]
+      ]
+    ],
+    "dashboard_name": "Security Groups",
+    "description": "Security Group Allows All IP Addresses",
+    "display_path": "rds.regions.id.vpcs.id.security_groups.id",
+    "path": "rds.regions.id.vpcs.id.security_groups.id.ip_ranges",
+    "rationale": "The security group allows access to RDS instances from any source address, which creates a wider attack surface for resources assigned to it. Source address restrictions should be implemented"
+  },
+  "rds-snapshot-public": {
+    "conditions": [
+      "and",
+      [
+        "rds.regions.id.vpcs.id.snapshots.id.attributes.id.AttributeName",
+        "equal",
+        "restore"
+      ],
+      [
+        "rds.regions.id.vpcs.id.snapshots.id.attributes.id.AttributeValues",
+        "containAtLeastOneOf",
+        "all"
+      ]
+    ],
+    "dashboard_name": "Snapshots",
+    "description": "Publicly Accessible Snapshot",
+    "display_path": "rds.regions.id.vpcs.id.snapshots.id",
+    "path": "rds.regions.id.vpcs.id.snapshots.id.attributes.id",
+    "rationale": "Snapshots should never be public, as this risks exposing sensitive data.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html"
+    ]
+  },
+  "redshift-cluster-database-not-encrypted": {
+    "conditions": [
+      "and",
+      [
+        "redshift.regions.id.vpcs.id.clusters.id.Encrypted",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Clusters",
+    "description": "Cluster Database Encryption Disabled",
+    "id_suffix": "Encrypted",
+    "path": "redshift.regions.id.vpcs.id.clusters.id",
+    "rationale": "Data-at-rest should be encrypted.",
+    "references": [
+      "https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-db-encryption.html"
+    ]
+  },
+  "redshift-cluster-no-version-upgrade": {
+    "conditions": [
+      "and",
+      [
+        "redshift.regions.id.vpcs.id.clusters.id.AllowVersionUpgrade",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Clusters",
+    "description": "Version Upgrade Disabled",
+    "id_suffix": "AllowVersionUpgrade",
+    "path": "redshift.regions.id.vpcs.id.clusters.id",
+    "rationale": "Version upgrade is necessary to ensure major version upgrades will be applied automatically to the cluster within the maintenance window.",
+    "references": [
+      "https://docs.aws.amazon.com/redshift/latest/APIReference/API_ModifyCluster.html"
+    ]
+  },
+  "redshift-cluster-publicly-accessible": {
+    "conditions": [
+      "and",
+      [
+        "redshift.regions.id.vpcs.id.clusters.id.PubliclyAccessible",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Clusters",
+    "description": "Cluster Publicly Accessible",
+    "id_suffix": "PubliclyAccessible",
+    "path": "redshift.regions.id.vpcs.id.clusters.id",
+    "rationale": "Redshift clusters should never be public, as this increases the risk of exposing sensitive data. Public accessibility means that other AWS users can access your cluster and the data stored in it.",
+    "references": [
+      "https://docs.aws.amazon.com/redshift/latest/gsg/getting-started.html"
+    ]
+  },
+  "redshift-parameter-group-logging-disabled": {
+    "conditions": [
+      "and",
+      [
+        "redshift.regions.id.parameter_groups.id.is_default",
+        "false",
+        ""
+      ],
+      [
+        "redshift.regions.id.parameter_groups.id.parameters.enable_user_activity_logging.value",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Parameter Groups",
+    "description": "User Activity Logging Disabled",
+    "id_suffix": "enable_user_activity_logging",
+    "path": "redshift.regions.id.parameter_groups.id",
+    "rationale": "Audit logging is not enabled by default in Amazon Redshift. A lack of user activity logging could impede the ability to investigate issues involving misuse, malicious access or performance.<br><br><b>Note</b> that this rule will only flag non-default parameter groups, as default parameter groups cannot be modified. It is recommended to use custom groups and configure them according to security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/redshift/latest/mgmt/db-auditing.html"
+    ]
+  },
+  "redshift-parameter-group-ssl-not-required": {
+    "conditions": [
+      "and",
+      [
+        "redshift.regions.id.parameter_groups.id.is_default",
+        "false",
+        ""
+      ],
+      [
+        "redshift.regions.id.parameter_groups.id.parameters.require_ssl.value",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Parameter Groups",
+    "description": "SSL Not Required",
+    "id_suffix": "require_ssl",
+    "path": "redshift.regions.id.parameter_groups.id",
+    "rationale": "Parameter groups associated with Redshift clusters should have the \"require_ssl\" parameter enabled, to ensure that data in transit is encrypted.<br><br><b>Note</b> that this rule will only flag non-default parameter groups, as default parameter groups cannot be modified. It is recommended to use custom groups and configure them according to security best practice.",
+    "references": [
+      "https://docs.aws.amazon.com/redshift/latest/mgmt/connecting-ssl-support.html"
+    ]
+  },
+  "redshift-security-group-whitelists-all": {
+    "conditions": [
+      "and",
+      [
+        "this",
+        "equal",
+        "0.0.0.0/0"
+      ]
+    ],
+    "dashboard_name": "Security Groups",
+    "description": "Security Group Allows All Traffic",
+    "display_path": "redshift.regions.id.vpcs.id.security_groups.id",
+    "path": "redshift.regions.id.vpcs.id.security_groups.id.IPRanges.id.CIDRIP",
+    "rationale": "The security group allows access to Redshift instances from any source address, which creates a wider attack surface for resources assigned to it. Source address restrictions should be implemented"
+  },
+  "route53-domain-no-autorenew": {
+    "conditions": [
+      "and",
+      [
+        "auto_renew",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Domains",
+    "description": "Automatic Renewal Not Set for Domain",
+    "id_suffix": "auto_renew",
+    "path": "route53.regions.id.domains.id",
+    "rationale": "Enable automatic renewal to remove the risk of losing control over your domain names.",
+    "references": [
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/domain-enable-disable-auto-renewal.html"
+    ]
+  },
+  "route53-domain-no-transferlock": {
+    "conditions": [
+      "and",
+      [
+        "transfer_lock",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Domains",
+    "description": "Domain Transfer Not Locked",
+    "id_suffix": "transfer_lock",
+    "path": "route53.regions.id.domains.id",
+    "rationale": "A domain lock prevents someone from transferring your domain to another registrar without your permission.",
+    "references": [
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/domain-lock.html"
+    ]
+  },
+  "route53-domain-transferlock-not-authorized": {
+    "conditions": [
+      "and",
+      [
+        "name",
+        "match",
+        [
+          ".*\\.ch$",
+          ".*\\.cl$",
+          ".*\\.co.nz$",
+          ".*\\.co.za$",
+          ".*\\.com.ar$",
+          ".*\\.com.au$",
+          ".*\\.de$",
+          ".*\\.es$",
+          ".*\\.eu$",
+          ".*\\.fi$",
+          ".*\\.fr$",
+          ".*\\.it$",
+          ".*\\.jp$",
+          ".*\\.net.au$",
+          ".*\\.net.nz$",
+          ".*\\.nl$",
+          ".*\\.org.nz$",
+          ".*\\.qa$",
+          ".*\\.ru$",
+          ".*\\.se$"
+        ]
+      ]
+    ],
+    "dashboard_name": "Domains",
+    "description": "Domain Transfer Lock Not Supported by TLD",
+    "id_suffix": "transfer_lock",
+    "path": "route53.regions.id.domains.id",
+    "rationale": "A domain lock prevents someone from transferring your domain to another registrar without your permission. Your domain's TLD does not support this feature.",
+    "references": [
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/registrar-tld-list.html"
+    ]
+  },
+  "s3-bucket-allowing-cleartext": {
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.secure_transport_enabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Buckets",
+    "description": "Bucket Allowing Clear Text (HTTP) Communication",
+    "id_suffix": "secure_transport_enabled",
+    "path": "s3.buckets.id",
+    "rationale": "If HTTPS is not enforced on the bucket policy, communication between clients and S3 buckets can use unencrypted HTTP. As a result, sensitive information could be transmitted in clear text over the network|Internet.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/dev/security-best-practices.html"
+    ]
+  },
+  "s3-bucket-no-default-encryption": {
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.default_encryption_enabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Buckets",
+    "description": "Bucket without Default Encryption Enabled",
+    "id_suffix": "default_encryption_enabled",
+    "path": "s3.buckets.id",
+    "rationale": "Amazon S3 default encryption provides a way to set the default encryption behavior for an S3 bucket. This will ensure data-at-rest is encrypted",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/dev/security-best-practices.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/dev/bucket-encryption.html"
+    ]
+  },
+  "s3-bucket-no-logging": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.6",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.6",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.6",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.logging",
+        "equal",
+        "Disabled"
+      ]
+    ],
+    "dashboard_name": "Buckets",
+    "description": "Bucket Access Logging Disabled",
+    "id_suffix": "logging",
+    "path": "s3.buckets.id",
+    "rationale": "Server access logging provides detailed records of the requests that are made to a bucket. Server access logs can assist you in security and access audits, help you learn about your customer base, and understand your Amazon S3 bill. <br><br>Note: CloudTrail data events can be used in place of S3 bucket logging. If that is the case, this finding can be considered a false positive.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/dev/security-best-practices.html"
+    ],
+    "remediation": "Ensure that S3 buckets have Logging enabled"
+  },
+  "s3-bucket-no-mfa-delete": {
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.version_mfa_delete_enabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Buckets",
+    "description": "Bucket without MFA Delete",
+    "id_suffix": "mfa_delete",
+    "path": "s3.buckets.id",
+    "rationale": "Enable MFA delete to help protect objects from accidental or unauthorized deletion. It should be noted that MFA Delete can only be configured on buckets that have versioning enabled.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/dev/security-best-practices.html"
+    ]
+  },
+  "s3-bucket-no-versioning": {
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.versioning_status_enabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Buckets",
+    "description": "Bucket without Versioning",
+    "id_suffix": "versioning",
+    "path": "s3.buckets.id",
+    "rationale": "Versioning is a means of keeping multiple variants of an object in the same bucket. With versioning, you can easily recover from both unintended user actions and application failures.",
+    "references": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/dev/security-best-practices.html"
+    ]
+  },
+  "s3-bucket-world-acl": {
+    "arg_names": [
+      "Grantee",
+      "Permission",
+      "Description",
+      "Level"
+    ],
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.grantees.id.",
+        "withKey",
+        "URI"
+      ],
+      [
+        "s3.buckets.id.grantees.id.URI",
+        "equal",
+        "http://acs.amazonaws.com/groups/global/_ARG_0_"
+      ],
+      [
+        "s3.buckets.id.grantees.id.permissions._ARG_1_",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Bucket ACLs",
+    "description": "_ARG_2_",
+    "display_path": "s3.buckets.id",
+    "id_suffix": "_ARG_1_",
+    "key": "s3-bucket-_ARG_0_-_ARG_1_",
+    "path": "s3.buckets.id.grantees.id",
+    "rationale": "An S3 bucket has been found that was accessible for _ARG_0_. If sensitive information is stored in this bucket, it could be at risk of being accessed by potential attackers."
+  },
+  "s3-bucket-world-policy-arg": {
+    "arg_names": [
+      "Action shortname",
+      "Service:Action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.",
+        "withKey",
+        "policy"
+      ],
+      [
+        "s3.buckets.id.policy.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "s3.buckets.id.policy.Statement.id.",
+        "withoutKey",
+        "Condition"
+      ],
+      [
+        "s3.buckets.id.policy.Statement.id.",
+        "containAction",
+        "_ARG_1_"
+      ],
+      [
+        "s3.buckets.id.policy.Statement.id.Action",
+        "containNoneOf",
+        [
+          "s3:*",
+          "*"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-principal.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "s3.buckets.id.policy.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "s3.buckets.id.policy.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Bucket Policy Statements",
+    "description": "_ARG_0_ Actions Authorized to All Principals",
+    "display_path": "s3.buckets.id",
+    "key": "s3-bucket-world-_ARG_0_-policy",
+    "keys": [
+      "s3.buckets.id",
+      "this",
+      "s3.buckets.id.policy.Statement.id.Principal"
+    ],
+    "path": "s3.buckets.id.policy.Statement.id",
+    "rationale": "Allowing IAM actions to all principals is contrary to the principle of least privilege and presents an opportunity for abuse. This policy should be reviewed to ensure it is secure and in line with the resource's intended use."
+  },
+  "s3-bucket-world-policy-star": {
+    "arg_names": [
+      "Action shortname",
+      "Service:Action"
+    ],
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.3",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.3",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.3",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "s3.buckets.id.",
+        "withKey",
+        "policy"
+      ],
+      [
+        "s3.buckets.id.policy.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "s3.buckets.id.policy.Statement.id.Action",
+        "containAtLeastOneOf",
+        [
+          "s3:*",
+          "*"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-principal.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "s3.buckets.id.policy.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "s3.buckets.id.policy.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Bucket Policy Statements",
+    "description": "All Actions Authorized to All Principals",
+    "display_path": "s3.buckets.id",
+    "path": "s3.buckets.id.policy.Statement.id",
+    "rationale": "Allowing IAM actions to all principals is contrary to the principle of least privilege and presents an opportunity for abuse. This policy should be reviewed to ensure it is secure and in line with the resource's intended use.",
+    "remediation": "Remove any Statement having an Effect set to Allow and a Principal set to \"*\" or {\"AWS\":\"*\"} in the affected bucket policy"
+  },
+  "ses-identity-dkim-not-enabled": {
+    "conditions": [
+      "and",
+      [
+        "DkimEnabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Identities",
+    "description": "DKIM Not Enabled",
+    "path": "ses.regions.id.identities.id",
+    "rationale": "DKIM signing is not enabled for emails sent from the identity.",
+    "references": [
+      "https://docs.aws.amazon.com/ses/latest/DeveloperGuide/send-email-authentication-dkim.html"
+    ]
+  },
+  "ses-identity-dkim-not-verified": {
+    "conditions": [
+      "and",
+      [
+        "DkimEnabled",
+        "true",
+        ""
+      ],
+      [
+        "DkimVerificationStatus",
+        "notEqual",
+        "Success"
+      ]
+    ],
+    "dashboard_name": "Identities",
+    "description": "DKIM Not Verified",
+    "path": "ses.regions.id.identities.id",
+    "rationale": "Amazon SES has not verified the DKIM DNS records (tokens) published in the domain name's DNS.",
+    "references": [
+      "https://docs.aws.amazon.com/ses/latest/DeveloperGuide/send-email-authentication-dkim.html"
+    ]
+  },
+  "ses-identity-world-policy": {
+    "arg_names": [
+      "SES action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "ses.regions.id.identities.id.policies.id.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "ses.regions.id.identities.id.policies.id.Statement.id.",
+        "containAction",
+        "ses:_ARG_0_"
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-principal.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "ses.regions.id.identities.id.policies.id.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "ses.regions.id.identities.id.policies.id.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "_ARG_0_ Authorized to All Principals",
+    "display_path": "ses.regions.id.identities.id",
+    "key": "ses-identity-world-_ARG_0_-policy",
+    "path": "ses.regions.id.identities.id.policies.id.Statement.id",
+    "rationale": "Allowing IAM actions to all principals is contrary to the principle of least privilege and presents an opportunity for abuse. This policy should be reviewed to ensure it is secure and in line with the resource's intended use."
+  },
+  "sns-topic-world-policy": {
+    "arg_names": [
+      "SNS action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "sns.regions.id.topics.id.Policy",
+        "notNull",
+        ""
+      ],
+      [
+        "sns.regions.id.topics.id.Policy.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "sns.regions.id.topics.id.Policy.Statement.id.",
+        "containAction",
+        "SNS:_ARG_0_"
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-principal.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "sns.regions.id.topics.id.Policy.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "sns.regions.id.topics.id.Policy.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "_ARG_0_ Authorized to All Principals",
+    "display_path": "sns.regions.id.topics.id",
+    "key": "sns-topic-world-_ARG_0_-policy",
+    "path": "sns.regions.id.topics.id.Policy.Statement.id",
+    "rationale": "Allowing IAM actions to all principals is contrary to the principle of least privilege and presents an opportunity for abuse. This policy should be reviewed to ensure it is secure and in line with the resource's intended use."
+  },
+  "sqs-queue-server-side-encryption-disabled": {
+    "conditions": [
+      "and",
+      [
+        "sqs.regions.id.queues.id.kms_master_key_id",
+        "null",
+        ""
+      ],
+      [
+        "sqs.regions.id.queues.id.sqs_managed_sse_enabled",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Queues",
+    "description": "Queue with Encryption Disabled",
+    "display_path": "sqs.regions.id.queues.id",
+    "id_suffix": "server-side-encryption-disabled",
+    "path": "sqs.regions.id.queues.id",
+    "rationale": "SQS Server-Side Encryption ensures that the contents of messages in queues are encrypted.",
+    "references": [
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-server-side-encryption.html"
+    ]
+  },
+  "sqs-queue-world-policy": {
+    "arg_names": [
+      "SQS action"
+    ],
+    "conditions": [
+      "and",
+      [
+        "sqs.regions.id.queues.id.Policy",
+        "notNull",
+        ""
+      ],
+      [
+        "sqs.regions.id.queues.id.Policy.Statement.id.Effect",
+        "equal",
+        "Allow"
+      ],
+      [
+        "sqs.regions.id.queues.id.Policy.Statement.id.",
+        "containAction",
+        "sqs:_ARG_0_"
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-any-principal.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "sqs.regions.id.queues.id.Policy.Statement.id"
+        ]
+      ],
+      [
+        "_INCLUDE_(conditions/policy-statement-poor-condition.json)",
+        [
+          "_STATEMENT_"
+        ],
+        [
+          "sqs.regions.id.queues.id.Policy.Statement.id"
+        ]
+      ]
+    ],
+    "dashboard_name": "Statements",
+    "description": "_ARG_0_ Authorized to All Principals",
+    "display_path": "sqs.regions.id.queues.id",
+    "key": "sqs-queue-world-_ARG_0_-policy",
+    "path": "sqs.regions.id.queues.id.Policy.Statement.id",
+    "rationale": "Allowing IAM actions to all principals is contrary to the principle of least privilege and presents an opportunity for abuse. This policy should be reviewed to ensure it is secure and in line with the resource's intended use."
+  },
+  "vpc-custom-network-acls-allow-all": {
+    "arg_names": [
+      "Direction of traffic (ingress or egress)",
+      "Corresponding target (source or destination)"
+    ],
+    "conditions": [
+      "and",
+      [
+        "allow_all__ARG_0__traffic",
+        "notEqual",
+        "0"
+      ],
+      [
+        "use_default__ARG_0__rules",
+        "false",
+        ""
+      ]
+    ],
+    "dashboard_name": "Network ACLs",
+    "description": "Network ACLs Allow All _ARG_0_ Traffic (custom)",
+    "id_suffix": "_ARG_0_._GET_VALUE_AT_(vpc.regions.id.vpcs.id.network_acls.id.allow_all__ARG_0__traffic)",
+    "key": "vpc-custom-network-acls-allow-all-_ARG_0_",
+    "path": "vpc.regions.id.vpcs.id.network_acls.id",
+    "rationale": "Network ACLs are designed to provide a secondary layer of security. Adding a rule that allows all network traffic (all protocols, IPs, and _ARG_1_) prior to any deny rule defeats the purpose of network ACLs."
+  },
+  "vpc-default-network-acls-allow-all": {
+    "arg_names": [
+      "Direction of traffic (ingress or egress)",
+      "Corresponding target (source or destination)"
+    ],
+    "conditions": [
+      "and",
+      [
+        "allow_all__ARG_0__traffic",
+        "notEqual",
+        "0"
+      ],
+      [
+        "use_default__ARG_0__rules",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Network ACLs",
+    "description": "Network ACLs Allow All _ARG_0_ Traffic (default)",
+    "id_suffix": "_ARG_0_._GET_VALUE_AT_(vpc.regions.id.vpcs.id.network_acls.id.allow_all__ARG_0__traffic)",
+    "key": "vpc-default-network-acls-allow-all-_ARG_0_",
+    "path": "vpc.regions.id.vpcs.id.network_acls.id",
+    "rationale": "Network ACLs are designed to provide a secondary layer of security. Adding a rule that allows all network traffic (all protocols, IPs, and _ARG_1_) prior to any deny rule defeats the purpose of network ACLs."
+  },
+  "vpc-network-acl-not-used": {
+    "conditions": [
+      "and",
+      [
+        "IsDefault",
+        "false",
+        ""
+      ],
+      [
+        "Associations",
+        "empty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Network ACLs",
+    "description": "Unused Network ACLs",
+    "id_suffix": "unused",
+    "path": "vpc.regions.id.vpcs.id.network_acls.id",
+    "rationale": "Maintaining unused resources increases risks of misconfigurations and increases the difficulty of audits."
+  },
+  "vpc-routing-tables-with-peering": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.5",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.4",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "and",
+      [
+        "vpc.regions.id.peering_connections.id.VpcPeeringConnectionId",
+        "null",
+        ""
+      ]
+    ],
+    "dashboard_name": "Rulesets",
+    "description": "Routing Table with VPC Peering",
+    "id_suffix": "default_with_rules",
+    "path": "vpc.regions.id.peering_connections.id",
+    "rationale": "Being highly selective in peering routing tables minimizes the impact of breach as resources outside of these routes are inaccessible to the peered VPC.",
+    "remediation": "Ensure route tables contain the least number of subnets or hosts as is required to accomplish the purpose for peering"
+  },
+  "vpc-subnet-with-bad-acls": {
+    "arg_names": [
+      "Direction of traffic (ingress or egress)",
+      "Corresponding target (source or destination)"
+    ],
+    "conditions": [
+      "and",
+      [
+        "vpc.regions.id.vpcs.id.network_acls._GET_VALUE_AT_(vpc.regions.id.vpcs.id.subnets.id.network_acl).allow_all__ARG_0__traffic",
+        "notEqual",
+        "0"
+      ]
+    ],
+    "dashboard_name": "Subnets",
+    "description": "Subnet with \"Allow All\" _ARG_0_ NACLs",
+    "id_suffix": "bad_nacls",
+    "key": "vpc-subnet-with-allow-all-_ARG_0_-acls",
+    "path": "vpc.regions.id.vpcs.id.subnets.id",
+    "rationale": "Network ACLs associated with subnets and VPCs should not allow all _ARG_0_ traffic."
+  },
+  "vpc-subnet-with-default-acls": {
+    "arg_names": [
+      "Direction of traffic (ingress or egress)",
+      "Corresponding target (source or destination)"
+    ],
+    "conditions": [
+      "and",
+      [
+        "vpc.regions.id.vpcs.id.network_acls._GET_VALUE_AT_(vpc.regions.id.vpcs.id.subnets.id.network_acl).use_default__ARG_0__rules",
+        "true",
+        ""
+      ]
+    ],
+    "dashboard_name": "Subnets",
+    "description": "Subnet with Default _ARG_0_ NACLs",
+    "id_suffix": "DefaultNACLs",
+    "key": "vpc-subnet-with-default-_ARG_0_-acls",
+    "path": "vpc.regions.id.vpcs.id.subnets.id",
+    "rationale": "Default _ARG_0_ network access control lists allow all network traffic (all protocols, IPs, and _ARG_1_), hence do not provide the secondary layer of security network ACLs are supposed to."
+  },
+  "vpc-subnet-without-flow-log": {
+    "compliance": [
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.3",
+        "version": "1.0.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "4.3",
+        "version": "1.1.0"
+      },
+      {
+        "name": "CIS Amazon Web Services Foundations",
+        "reference": "2.9",
+        "version": "1.2.0"
+      }
+    ],
+    "conditions": [
+      "or",
+      [
+        "this",
+        "withoutKey",
+        "flow_logs"
+      ],
+      [
+        "flow_logs",
+        "empty",
+        ""
+      ]
+    ],
+    "dashboard_name": "Subnets",
+    "description": "Subnet without a Flow Log",
+    "id_suffix": "no_flowlog",
+    "path": "vpc.regions.id.vpcs.id.subnets.id",
+    "rationale": "Flow logs enable the investigation of incidents involving unauthorized network traffic, such as an attacker exfiltrating data or pivoting to other hosts.",
+    "references": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+    ],
+    "remediation": "Create a flow log for each subnet."
+  }
+}

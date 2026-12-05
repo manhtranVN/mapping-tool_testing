@@ -1,0 +1,30 @@
+"use client";
+
+import * as React from "react";
+import { ThemeProvider } from "@mui/material/styles";
+import CssBaseline from "@mui/material/CssBaseline";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
+import theme from "./theme";
+
+/**
+ * ThemeRegistry wraps children with:
+ * 1. AppRouterCacheProvider — Emotion cache for Next.js App Router SSR
+ * 2. ThemeProvider — MUI theme
+ * 3. CssBaseline — normalize/reset CSS
+ *
+ * This prevents FOUC (Flash of Unstyled Content) on page load.
+ */
+export default function ThemeRegistry({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        {children}
+      </ThemeProvider>
+    </AppRouterCacheProvider>
+  );
+}

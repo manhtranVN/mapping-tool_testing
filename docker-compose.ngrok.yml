@@ -1,0 +1,18 @@
+services:
+  frontend:
+    environment:
+      NEXT_ALLOWED_DEV_ORIGINS: ${NEXT_ALLOWED_DEV_ORIGINS:-*.ngrok-free.dev,*.ngrok-free.app,*.ngrok.app}
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: vuln-mapper-ngrok
+    restart: unless-stopped
+    command:
+      - http
+      - http://frontend:3000
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    ports:
+      - "127.0.0.1:4040:4040"
+    depends_on:
+      - frontend
